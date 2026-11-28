@@ -1446,7 +1446,7 @@ async function refreshInterviewLists(){
  if(new URLSearchParams(location.search).has('detailInterview')){
   await refreshLineInboxReadOnly();
  }
- storeMetricsHistoricalMonthly=data.historicalMonthly||[];storeMetricsRecentInquiryMonthly=data.recentInquiryMonthly&&typeof data.recentInquiryMonthly==='object'&&!data.recentInquiryError?data.recentInquiryMonthly:null;const lineApplicantLookup=new Map(lineInboxReadOnly.applicants.map(x=>[String(x.accountId)+':'+String(x.lineUserId),x]));const profileLookup=linePictureLookup();const links=new Map((data.links||[]).map(x=>[String(x.interview_id),x]));const manualApplicants=new Map((data.manualApplicants||[]).map(x=>[String(x.interview_id),x]));const forms=new Map((data.forms||[]).map(x=>[String(x.id),x]));const formLinks=new Map((data.formLinks||[]).map(x=>[String(x.interview_id),forms.get(String(x.interview_applicant_id))]));const staff=new Map((data.staff||[]).map(x=>[String(x.user_id),x.display_name]));const histories=new Map();for(const h of data.history||[]){const id=String(h.interview_id);if(!histories.has(id))histories.set(id,[]);histories.get(id).push({type:h.event_type,scheduledAt:[h.original_date,h.original_time].filter(Boolean).join(' '),updatedAt:h.recorded_at||''})}
+ storeMetricsHistoricalMonthly=data.historicalMonthly||[];storeMetricsRecentInquiryMonthly=data.recentInquiryMonthly&&typeof data.recentInquiryMonthly==='object'&&!data.recentInquiryError?data.recentInquiryMonthly:null;const lineApplicantLookup=new Map(lineInboxReadOnly.applicants.map(x=>[String(x.accountId)+':'+String(x.lineUserId),x]));const profileLookup=linePictureLookup();const links=new Map((data.links||[]).map(x=>[String(x.interview_id),x]));const manualApplicants=new Map((data.manualApplicants||[]).map(x=>[String(x.interview_id),x]));const forms=new Map((data.forms||[]).map(x=>[String(x.id),x]));const formLinks=new Map((data.formLinks||[]).map(x=>[String(x.interview_id),forms.get(String(x.interview_applicant_id))]));const staff=new Map((data.staff||[]).map(x=>[String(x.user_id),x.display_name]));const histories=new Map();for(const h of data.history||[]){const id=String(h.interview_id);if(!histories.has(id))histories.set(id,[]);histories.get(id).push({type:h.event_type,scheduledAt:[h.original_date,h.original_time].filter(Boolean).join(' '),updatedAt:h.recorded_at||'',originalShop:h.original_shop||''})}
  liveInterviewLists.rows=(data.interviews||[]).map(x=>{const link=links.get(String(x.id)),form=formLinks.get(String(x.id)),manual=manualApplicants.get(String(x.id)),status=x.status;return {interviewId:x.id,interviewerUserId:x.interviewer_user_id,name:manual?.applicant_name||form?.name||visibleLineName(link?.line_display_name),shop:x.shop,date:[x.interview_date,x.interview_time].filter(Boolean).join(' '),staff:staff.get(String(x.interviewer_user_id))||CHART_STAFF_SOURCE.find(v=>v.id===x.interviewer_user_id)?.name||'担当者未登録',status,updatedAt:x.updated_at||'',interviewEvents:histories.get(String(x.id))||[],confirmed:!!x.confirmed,confirmationLineSent:!!x.confirmation_line_sent,history:lineApplicantLookup.get(String(link?.account_id)+':'+String(link?.line_user_id))?.history?.length?lineApplicantLookup.get(String(link?.account_id)+':'+String(link?.line_user_id)).history:(histories.get(String(x.id))||[]),isManual:!!manual,age:manual?.applicant_age??null,recruitSource:manual?.recruit_source||'',accountId:link?.account_id,lineUserId:link?.line_user_id,picture:profileLookup.get(String(link?.account_id)+':'+String(link?.line_user_id))||link?.line_picture_url||'',messages:lineInboxReadOnly.applicants.find(a=>String(a.accountId)===String(link?.account_id)&&String(a.lineUserId)===String(link?.line_user_id))?.messages||[]}});liveInterviewLists.status='ready';liveInterviewLists.error='';updateSidebarCounts();renderChart();if(!$('myPagePanel').hidden)mpRenderAgenda();
  // Open a specific existing applicant detail when arriving from the personal schedule.
  const requestedInterview=new URLSearchParams(location.search).get('detailInterview');
@@ -2260,7 +2260,23 @@ const attendedStatuses=['来店済み','採用','不採用','辞退','在籍','�
 const attendedCount=interviews.filter(r=>attendedStatuses.includes(r.status)).length;
 const hiredCount=interviews.filter(r=>['採用','在籍','入店'].includes(r.status)).length;
 const rejectedCount=interviews.filter(r=>r.status==='不採用').length;
-const cancelledCount=interviews.filter(r=>['キャンセル','無断トビ','トビ（キャンセル）'].includes(r.status)).length;
+// Count cancelled scheduled appointments, including those subsequently rescheduled.
+const cancellationStatuses=new Set(['キャンセル','無断トビ','トビ（キャンセル）']);
+const cancellationCountForPeriod=prefix=>{
+ const keys=new Set();
+ for(const row of liveInterviewLists.rows){
+  const id=String(row.interviewId);
+  for(const event of row.interviewEvents||[]){
+   if(!cancellationStatuses.has(event.type)||!matchShop(event.originalShop||row.shop))continue;
+   const date=String(event.scheduledAt||'').trim();
+   if(date.startsWith(prefix))keys.add(id+'|'+date.slice(0,16));
+  }
+  const date=String(row.date||'').trim();
+  if(matchShop(row.shop)&&cancellationStatuses.has(row.status)&&date.startsWith(prefix))keys.add(id+'|'+date.slice(0,16));
+ }
+ return keys.size;
+};
+const cancelledCount=cancellationCountForPeriod(month);
 // The 2026-10 baseline is user-confirmed through Oct 30 JST; count only new
 // first LINE contacts at/after 2026-10-31 JST, never interview registrations.
 const confirmedAccounts=['grandluxe','luxy','unsecret','rose'];
@@ -2535,7 +2551,7 @@ chart.append(compare);
  const annualAttended=annualInterviews.filter(r=>attendedStatuses.includes(r.status));
  const annualHiring=annualInterviews.filter(r=>['採用','在籍','入店'].includes(r.status)).length;
  const annualRejected=annualInterviews.filter(r=>r.status==='不採用').length;
- const annualCancelled=annualInterviews.filter(r=>['キャンセル','無断トビ','トビ（キャンセル）'].includes(r.status)).length;
+ const annualCancelled=cancellationCountForPeriod(String(yr));
  const activeMonth=dateKey(new Date()).slice(0,7);
  const annualInquiryParts=applicable.filter(k=>k<=activeMonth).map(inquiryCountForMonth);
  const annualInquiries=annualInquiryParts.some(x=>x===null)?null:annualInquiryParts.reduce((a,b)=>a+b,0);
