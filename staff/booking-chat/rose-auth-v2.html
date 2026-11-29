@@ -465,6 +465,13 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
 #templateDialog.template-edit-mode .template-preview{font-size:16px!important;color:#263c50;line-height:1.6;margin-top:4px}
 #templateDialog.template-edit-mode #templateEditor{margin-top:16px;padding:18px;border:1px solid #b6c9dc;border-radius:8px;background:#f5f8fc}
 @media(max-width:800px){#templateDialog.template-edit-mode{width:calc(100vw - 20px)!important;padding:14px!important}#templateDialog.template-edit-mode #templateContent{grid-template-columns:1fr;gap:14px}}
+</style><style id="lg-customer-list-layout-20261129">
+#app .thread-list .thread .customer-list-top{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
+#app .thread-list .thread .customer-list-top .sub{display:flex;align-items:center;gap:4px;margin:0;min-width:0}
+#app .thread-list .thread .customer-list-top time{white-space:nowrap;flex-shrink:0}
+#app .thread-list .thread .customer-list-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:6px}
+#app .thread-list .thread .customer-list-phones{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#app .thread-list .thread .customer-list-body strong.customer-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
 </style></head><body>
 <div id="authLoading" role="status" aria-live="polite"><span class="auth-spinner" aria-hidden="true"></span><span>管理者認証を確認中…</span></div>
 <div id="gate" class="lg-interview-login" hidden><div class="auth-card">
@@ -792,13 +799,21 @@ function drawList(){
   const active=t.id===threadId;
   if(isUnread(t))unread++;
   const btn=document.createElement("button");btn.type="button";btn.className="thread"+(active?" active":"")+(isUnread(t)?" unread":"")+(t.status==="blocked"?" blocked":"");
-  const heading=document.createElement("div");
-  const strong=document.createElement("strong");strong.className="customer-name";strong.append(customerNameNode(t,false));
-  const time=document.createElement("time");time.textContent=labelTime(t.updated_at);heading.append(strong,time);
+  const heading=document.createElement("div");heading.className="customer-list-top";
   const desc=document.createElement("div");desc.className="sub";
-  const customer=makeStoreLabel(t.store_key);desc.append(customer);
-  if(t.status==="blocked"){const badge=document.createElement("span");badge.className="tag";badge.textContent="ブロック中";desc.append(badge)}else if(isUnread(t)){const badge=document.createElement("span");badge.className="tag chat-unread-badge";badge.textContent="1";desc.append(badge)}
-  btn.append(heading,desc);btn.addEventListener("click",()=>void openThread(t.id));list.append(btn);
+  desc.append(makeStoreLabel(t.store_key));
+  if(t.status==="blocked"){const badge=document.createElement("span");badge.className="tag";badge.textContent="ブロック中";desc.append(badge)}
+  if(isUnread(t)){const badge=document.createElement("span");badge.className="tag chat-unread-badge";badge.textContent="1";desc.append(badge)}
+  const time=document.createElement("time");time.textContent=labelTime(t.updated_at);heading.append(desc,time);
+  const body=document.createElement("div");body.className="customer-list-body";
+  const strong=document.createElement("strong");strong.className="customer-name";
+  const original=customerNameNode(t,false);
+  const phone=original.querySelector(".customer-phone-copy");
+  strong.textContent=phone?Array.from(original.childNodes).filter(n=>n!==phone).map(n=>n.textContent).join("").trim():original.textContent;
+  const phones=document.createElement("div");phones.className="customer-list-phones";
+  if(phone)phones.append(phone);
+  body.append(strong,phones);
+  btn.append(heading,body);btn.addEventListener("click",()=>void openThread(t.id));list.append(btn);
  }
  if(!items.length){const empty=document.createElement("div");empty.className="placeholder";empty.textContent="まだ問い合わせはありません";list.append(empty)}
  updateCounters();
