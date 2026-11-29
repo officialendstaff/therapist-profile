@@ -589,7 +589,7 @@ async function refreshOnOperatingDateChange(){
  else if(mode)render();
 }
 setInterval(()=>{void refreshOnOperatingDateChange()},15000);
-window.addEventListener("focus",()=>{void refreshOnOperatingDateChange()});
+window.addEventListener("focus",()=>{if(authorized){void load();if(mode==="birthday")void loadBirthdayMonth();}else void refreshOnOperatingDateChange()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshOnOperatingDateChange()});
 const staffLoginEndpoint=url+"/functions/v1/staff-display-login";
 async function staffLoginCall(payload){
