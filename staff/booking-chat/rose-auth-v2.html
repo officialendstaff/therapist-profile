@@ -505,8 +505,10 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
   <p>同じお客様の他店舗の会話にも、変更後の名前と番号を表示します。</p>
   <label for="customerNameInput">表示名</label>
   <input id="customerNameInput" type="text" maxlength="60" autocomplete="off" required placeholder="例：山田様">
-  <label for="customerPhoneInput">電話番号・登録番号</label>
+  <label for="customerPhoneInput">電話番号①・登録番号</label>
   <input id="customerPhoneInput" type="tel" maxlength="20" autocomplete="off" placeholder="6桁または電話番号">
+  <label for="customerPhone2Input">電話番号②（任意）</label>
+  <input id="customerPhone2Input" type="tel" maxlength="20" autocomplete="off" placeholder="追加の電話番号">
   <p id="customerNameError" class="customer-name-error" role="alert" aria-live="polite"></p>
   <div class="customer-name-buttons"><button type="button" id="customerNameCancel">キャンセル</button><button type="submit" id="customerNameSave" class="primary">保存</button></div>
  </form>
@@ -614,17 +616,17 @@ function mergeReadAcknowledgements(threads){
  }
  return threads;
 }
-let currentCustomerId="",currentCustomerName="",currentCustomerPhone="",nameSaving=false;
+let currentCustomerId="",currentCustomerName="",currentCustomerPhone="",currentCustomerPhone2="",nameSaving=false;
 function showCustomerTitle(thread){
  $("threadTitle").replaceChildren(makeStoreLabel(thread.store_key),document.createTextNode("｜"),customerNameNode(thread,true));
 }
-function syncCustomerName(visitorId,newName,newPhone){
+function syncCustomerName(visitorId,newName,newPhone,newPhone2){
  for(const thread of items){
   if(String(thread.visitor_id)!==visitorId)continue;
-  thread.booking_chat_visitors={...(thread.booking_chat_visitors||{}),display_name:newName,phone:newPhone};
+  thread.booking_chat_visitors={...(thread.booking_chat_visitors||{}),display_name:newName,phone:newPhone,phone2:newPhone2};
  }
  if(threadId&&currentCustomerId===visitorId){
-  currentCustomerName=newName;currentCustomerPhone=newPhone||"";
+  currentCustomerName=newName;currentCustomerPhone=newPhone||"";currentCustomerPhone2=newPhone2||"";
   const current=items.find(item=>item.id===threadId);
   if(current)showCustomerTitle(current);
  }
@@ -635,6 +637,7 @@ $("editCustomerName").addEventListener("click",()=>{
  const legacy=/(?:^|[^0-9])(0(?:[\s-]*[0-9]){10})(?![0-9])/u.exec(currentCustomerName.normalize("NFKC"));
  $("customerNameInput").value=legacy?currentCustomerName.normalize("NFKC").replace(legacy[1],"").trim():currentCustomerName;
  $("customerPhoneInput").value=legacy?legacy[1].replace(/[\s-]/g,""):currentCustomerPhone;
+ $("customerPhone2Input").value=currentCustomerPhone2;
  $("customerNameError").textContent="";
  $("customerNameDialog").showModal();
  $("customerNameInput").focus();
@@ -648,13 +651,15 @@ $("customerNameForm").addEventListener("submit",async event=>{
  if(!name||name.length>60){$("customerNameError").textContent="名前は1〜60文字で入力してください。";return}
  const phone=$("customerPhoneInput").value.normalize("NFKC").replace(/[\s-]/g,"");
  if(!/^(?:[0-9]{6}|0[0-9]{9,10})?$/.test(phone)){$("customerNameError").textContent="番号は6桁または0から始まる10〜11桁で入力してください。";return}
+ const phone2=$("customerPhone2Input").value.normalize("NFKC").replace(/[\s-]/g,"");
+ if(phone2&&(!/^0[0-9]{9,10}$/.test(phone2)||phone2===phone)){$("customerNameError").textContent="電話番号②は①と異なる10〜11桁の電話番号を入力してください。";return}
  const visitorId=currentCustomerId,selectedThread=threadId;
  nameSaving=true;$("customerNameSave").disabled=true;$("customerNameCancel").disabled=true;
  $("customerNameError").textContent="";
  try{
-  const result=await call("staff_edit_customer",{thread_id:selectedThread,display_name:name,phone});
+  const result=await call("staff_edit_customer",{thread_id:selectedThread,display_name:name,phone,phone2});
   if(String(result.visitor_id)!==visitorId)throw Error("更新先が一致しません");
-  syncCustomerName(visitorId,result.display_name,result.phone);
+  syncCustomerName(visitorId,result.display_name,result.phone,result.phone2);
   $("customerNameDialog").close();
   void loadList();
  }catch(error){$("customerNameError").textContent=String(error).includes("duplicate_phone")?"同じ電話番号が別の顧客に登録されています。":"保存できませんでした。再度お試しください。";}
@@ -812,6 +817,11 @@ function drawList(){
   strong.textContent=phone?Array.from(original.childNodes).filter(n=>n!==phone).map(n=>n.textContent).join("").trim():original.textContent;
   const phones=document.createElement("div");phones.className="customer-list-phones";
   if(phone)phones.append(phone);
+  const secondary=String(t.booking_chat_visitors?.phone2||"");
+  if(/^0[0-9]{9,10}$/.test(secondary)){
+   const node=customerNameNode({...t,booking_chat_visitors:{display_name:"追加",phone:secondary}},false).querySelector(".customer-phone-copy");
+   if(node)phones.append(node);
+  }
   body.append(strong,phones);
   btn.append(heading,body);btn.addEventListener("click",()=>void openThread(t.id));list.append(btn);
  }
@@ -919,11 +929,12 @@ async function openThread(id,options={}){
     currentCustomerId=String(data.thread.visitor_id);
   currentCustomerName=data.thread.booking_chat_visitors?.display_name||"";
   currentCustomerPhone=data.thread.booking_chat_visitors?.phone||"";
+  currentCustomerPhone2=data.thread.booking_chat_visitors?.phone2||"";
   $("editCustomerName").hidden=false;
   showCustomerTitle(data.thread);
   $("pickRoseUrl").hidden=data.thread.store_key!=="薔薇と紳士";
   for(const item of items){
-   if(String(item.visitor_id)===currentCustomerId)item.booking_chat_visitors={...(item.booking_chat_visitors||{}),display_name:currentCustomerName||null,phone:currentCustomerPhone||null};
+   if(String(item.visitor_id)===currentCustomerId)item.booking_chat_visitors={...(item.booking_chat_visitors||{}),display_name:currentCustomerName||null,phone:currentCustomerPhone||null,phone2:currentCustomerPhone2||null};
   }
   drawList();
   const rel=$("relatedThreads");rel.replaceChildren();
