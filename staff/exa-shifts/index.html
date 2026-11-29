@@ -863,7 +863,7 @@ client.from("exa_shift_entries").select("exa_id,work_date,start_minutes,end_minu
 client.from("exa_shift_performance").select("exa_id,work_date,customer_count,attendance_status").eq("store_code","rose").gte("work_date",start).lte("work_date",end),
 client.from("exa_shift_sync_runs").select("finished_at,record_count,mode").eq("store_code","rose").eq("state","success").order("finished_at",{ascending:false}).limit(1),
 client.from("exa_shift_performance").select("exa_id,work_date,customer_count,attendance_status").eq("store_code","rose").lt("work_date",today()).limit(5000),
-client.from("exa_shift_entries").select("exa_id,work_date,start_minutes,end_minutes,is_dummy_shift,is_pre_off").eq("store_code","rose").order("work_date").limit(5000),
+(async()=>{const data=[];for(let offset=0;;offset+=500){const page=await client.from("exa_shift_entries").select("exa_id,work_date,start_minutes,end_minutes,is_dummy_shift,is_pre_off").eq("store_code","rose").order("work_date").order("exa_id").range(offset,offset+499);if(page.error)return page;data.push(...(page.data||[]));if((page.data||[]).length<500)return {data,error:null};}})(),
 client.from("exa_survey_scores").select("sheet_person_id,rose_stage_name,response_count,score_100,synced_at").limit(1000),
 client.from("exa_survey_links").select("exa_id,sheet_person_id").eq("store_code","rose"),
 client.from("exa_shift_therapists").select("exa_id,stage_name").eq("store_code","rose").eq("exa_is_visible",true)
