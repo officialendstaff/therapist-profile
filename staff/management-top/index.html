@@ -327,10 +327,11 @@ async function loadBirthdayMonth(){
  const request=++birthdayMonthRequest,year=bcYear;
  birthdayMonthLoading=true;birthdayMonthError="";bcRows=[];render();
  try{
-  const results=await Promise.all(Array.from({length:12},(_,i)=>client.rpc(staffRestricted?"management_staff_birthdays_by_month":"management_birthdays_by_month",{p_month:year+"-"+String(i+1).padStart(2,"0")+"-01"})));
+  const result=await client.rpc(staffRestricted?"management_staff_birthdays_rose_annual":"management_birthdays_rose_annual",{p_year:year});
   if(request!==birthdayMonthRequest)return;
-  for(const result of results)if(result.error)throw result.error;
-  bcRows=results.map(result=>(Array.isArray(result.data?.birthdays)?result.data.birthdays:[]).filter(p=>visibleBirthdayStores.has(p.store)));
+  if(result.error)throw result.error;
+  const records=(Array.isArray(result.data?.birthdays)?result.data.birthdays:[]).filter(p=>visibleBirthdayStores.has(p.store));
+  bcRows=Array.from({length:12},(_,i)=>records.filter(p=>Number(String(p.birthday||"").split("/")[0])===i+1));
  }catch(error){if(request===birthdayMonthRequest)birthdayMonthError=String(error.message||error)}
  finally{if(request===birthdayMonthRequest){birthdayMonthLoading=false;if(mode==="birthday")render()}}
 }
@@ -345,7 +346,7 @@ function renderBirthdayCalendar(){
  if(bcMonth){const b=mk("button","年間表示に戻る");b.type="button";b.onclick=()=>{bcMonth=0;render()};toolbar.append(b)}
  root.append(toolbar);
  if(birthdayMonthLoading){root.append(mk("p","読み込み中です。"));return}
- if(birthdayMonthError){root.append(mk("p","誕生日を取得できませんでした。"));const b=mk("button","再取得");b.onclick=()=>void loadBirthdayMonth();root.append(b);return}
+ if(birthdayMonthError){root.append(mk("p","誕生日を取得できませんでした："+birthdayMonthError));const b=mk("button","再取得");b.onclick=()=>void loadBirthdayMonth();root.append(b);return}
  const grid=mk("div","");grid.className=bcMonth?"bc-detail":"bc-grid";
  for(const month of (bcMonth?[bcMonth]:Array.from({length:12},(_,i)=>i+1))){
   const records=bcRows[month-1]||[],panel=mk(bcMonth?"section":"button","");panel.className="bc-month";
