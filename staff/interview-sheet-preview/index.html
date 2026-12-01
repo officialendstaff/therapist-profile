@@ -292,6 +292,9 @@ button{font-family:inherit;letter-spacing:inherit}
 .detail-decision-actions button[data-result="採用"]{background:#e1f3e8;color:#227549;border-color:#9ccdb1}
 .detail-decision-actions button[data-result="不採用"]{background:#fbe8e8;color:#a43c47;border-color:#e1b1b6}
 .detail-decision-actions button[data-result="辞退"]{background:#fff1df;color:#8b6022;border-color:#e8cda5}
+.detail-decision-actions.with-reinterview{grid-template-columns:repeat(5,82px)}
+.detail-current:has(.with-reinterview){padding-right:468px}
+@media(max-width:850px){.detail-current:has(.with-reinterview){padding-right:12px}.detail-decision-actions.with-reinterview{grid-template-columns:repeat(5,minmax(0,1fr));max-width:calc(100% - 24px);width:434px}}
 .detail-decision-actions button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(1)}
 .decision-overlay{position:fixed;inset:0;z-index:20030;background:rgba(15,23,42,.38);display:flex;justify-content:flex-end;align-items:center;padding:20px max(20px,3vw)}
 .decision-popup{width:min(520px,49vw);max-height:86vh;overflow:auto;background:#fff;color:#253245;border-radius:10px;padding:22px;box-shadow:0 15px 55px #0004}
@@ -1226,7 +1229,7 @@ function renderDecisionControls(record){
   button.onclick=()=>showDecisionPopup(record,kind);actions.append(button);
  }
  if(record.interviewId&&record.accountId&&record.lineUserId&&['Grand Luxe','LUXY','LUXY OSAKA','Un Secret'].includes(record.shop)&&['採用','不採用','辞退','在籍','入店','来店済み','面接済み','面接来た','来店'].includes(record.status)){
-  const b=document.createElement('button');b.type='button';b.textContent='再面接登録';b.style.cssText='background:#397ca5;color:white;border:1px solid #397ca5';b.onclick=()=>openPendingActionPage('面接登録',record,'再面接',currentPage);actions.append(b);
+  const b=document.createElement('button');b.type='button';b.textContent='再面接登録';b.style.cssText='background:#397ca5;color:white;border:1px solid #397ca5';b.onclick=()=>openPendingActionPage('面接登録',record,'再面接',currentPage);actions.prepend(b);actions.classList.add('with-reinterview');
  }
  host.append(actions);
  if(sheetDataState.status!=='ready'&&record.interviewId){loadRealInterviewSheets().then(()=>{if(!$('applicantDetail').hidden){renderDecisionControls(record);updateDetailReasons(record)}})}
