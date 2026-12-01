@@ -1522,7 +1522,8 @@ async function synchronizeEXA(mode="manual"){
   }
   localStorage.setItem(LAST_KEY,String(Date.now()));
   await load();
-  showMsg((automatic?"自動更新":"手動更新")+"完了："+data.imported+"件・"+data.days+"日分。出勤取消："+data.removed+"件。");
+  const invalid=Array.isArray(data.invalid_shifts)?data.invalid_shifts:[];
+  showMsg((automatic?"自動更新":"手動更新")+"完了："+data.imported+"件・"+data.days+"日分。出勤取消："+data.removed+"件。"+(invalid.length?" 要確認："+invalid.map(x=>x.date+" ID "+x.id).join("、")+"（時間不正・既存データ保護）":""),invalid.length>0);
  }catch(err){
   const timedOut=err?.name==="AbortError";
   showMsg((automatic?"自動更新":"今すぐ更新")+"に失敗："+(timedOut?"サーバー応答が75秒を超えました。最新データ再読込で反映状況を確認してください。":String(err.message||err)),true);
