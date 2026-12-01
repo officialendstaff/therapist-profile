@@ -1514,7 +1514,12 @@ async function synchronizeEXA(mode="manual"){
    });
   }finally{clearTimeout(timer)}
   const data=await res.json();
-  if(!res.ok||!data.ok)throw new Error(data.error||"サーバー同期に失敗しました（HTTP "+res.status+"）");
+  if(!res.ok||!data.ok){
+   const stages={exa_login:"EXAログイン",exa_fetch_parse:"出勤情報取得・解析",snapshot_date_validation:"開始日検証",snapshot_time_validation:"出勤時間検証",snapshot_count_validation:"件数検証",roster_validation:"在籍検証",snapshot_apply:"シフト反映",roster_insert:"在籍追加",roster_update:"在籍更新",roster_hide:"退店情報更新"};
+   const reasons={login_http_error:"ログインHTTPエラー",login_session_invalid:"EXAセッション無効",login_page_unrecognized:"ログイン後の画面形式不一致",session_redirect:"EXAセッション切れ",schedule_http_error:"出勤ページHTTPエラー",daily_date_missing:"日付未検出",daily_date_invalid:"日付不正",daily_controls_missing:"出勤ステータス欄未検出",daily_status_invalid:"選択状態不正",daily_hours_invalid:"出勤時間不正",duplicate_exa_id:"EXA ID重複",invalid_therapist_id:"EXA ID不正",invalid_roster_name:"在籍名不正",next_day_missing:"翌日リンク未検出",nonconsecutive_days:"日付が連続していません",duplicate_day:"日付重複",invalid_row_count:"取得件数異常",first_day_mismatch:"開始日不一致",snapshot_too_small:"既存件数に比べ取得件数が少なすぎます",roster_incomplete:"在籍情報不足",snapshot_database_error:"DB反映失敗",roster_insert_error:"在籍追加失敗",roster_update_error:"在籍更新失敗",roster_hide_error:"退店情報更新失敗",upstream_timeout:"EXA通信タイムアウト",unclassified:"未分類エラー"};
+   if(data.stage){throw new Error((stages[data.stage]||data.stage)+(data.day_index>0?"（"+data.day_index+"日目まで取得試行）":"")+"："+(reasons[data.reason]||data.reason||"不明")+(data.snapshot_applied?"。シフト反映済み・在籍更新未完了":"。シフト未反映"));}
+   throw new Error(data.error||"サーバー同期に失敗しました（HTTP "+res.status+"）");
+  }
   localStorage.setItem(LAST_KEY,String(Date.now()));
   await load();
   showMsg((automatic?"自動更新":"手動更新")+"完了："+data.imported+"件・"+data.days+"日分。出勤取消："+data.removed+"件。");
