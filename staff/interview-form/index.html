@@ -37,7 +37,7 @@
 <div class="field"><label>タトゥー<span class="req">必須</span></label><select name="tattoo" id="tattoo" required><option value="">選択してください</option><option value="なし">なし</option><option value="あり">あり</option></select></div>
 <div class="field hidden" id="tattooDetail"><label>場所・大きさ<span class="req">必須</span></label><input name="tattoo_detail" id="tattooDetailInput"></div>
 </section>
-<section class="card"><h2>エステ経験</h2><p class="note">メンズエステの勤務経験がある場合は、直近の勤務先、または勤務期間の長い店舗から順にご記入ください。（最大3件）</p>
+<section class="card"><h2>エステ経験</h2><p class="note">メンズエステの勤務経験がある場合は、直近の勤務先、または勤務期間の長い店舗から順にご記入ください。（最大3件。経験ありの場合は勤務歴1の店名・勤務期間が必須です）</p>
 <div class="field"><label>経験の有無<span class="req">必須</span></label><select name="experience" id="experience" required><option value="">選択してください</option><option value="なし">なし</option><option value="あり">あり</option></select></div>
 <div id="historyArea" class="hidden"><div id="histories"></div><button type="button" class="add" id="addHistoryBtn">＋ 勤務歴を追加</button></div>
 </section>
@@ -65,7 +65,7 @@ async function upload(file,folder,label){if(!file)return null;let ext=(file.name
 function collectHistories(){return [...histories.querySelectorAll('.history')].map(h=>Object.fromEntries([...h.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()]))).filter(x=>Object.values(x).some(Boolean))}
 function currentPayload(id,status){
  const fd=new FormData(form),birthRaw=String(fd.get('birth_date')||'').trim();
- return {id,name:String(fd.get('name')||'').trim()||null,kana:String(fd.get('kana')||'').trim()||null,birth_date:/^\d{4}\/\d{2}\/\d{2}$/.test(birthRaw)?birthRaw.replace(/\//g,'-'):null,phone:String(fd.get('phone')||'').trim()||null,prefecture:fd.get('prefecture')||null,city:String(fd.get('city')||'').trim()||null,street:String(fd.get('street')||'').trim()||null,postal_code:postal.value.replace(/\D/g,'')||null,recruit_source:[...document.querySelectorAll('input[name="recruit_source_choice"]:checked')].map(x=>x.value).join('、')||null,id_type:[...document.querySelectorAll('input[name="id_type_choice"]:checked')].map(x=>x.value).join('、')||null,id_front_path:null,id_back_path:null,smoking:fd.get('smoking')||null,tattoo:fd.get('tattoo')||null,tattoo_detail:String(fd.get('tattoo_detail')||'').trim()||null,experience:fd.get('experience')||null,work_history:collectHistories(),status};
+ return {id,name:String(fd.get('name')||'').trim()||null,kana:String(fd.get('kana')||'').trim()||null,birth_date:/^\d{4}\/\d{2}\/\d{2}$/.test(birthRaw)?birthRaw.replace(/\//g,'-'):null,phone:String(fd.get('phone')||'').trim()||null,prefecture:fd.get('prefecture')||null,city:String(fd.get('city')||'').trim()||null,street:String(fd.get('street')||'').trim()||null,postal_code:postal.value.replace(/\D/g,'')||null,recruit_source:[...document.querySelectorAll('input[name="recruit_source_choice"]:checked')].map(x=>x.value).join('、')||null,id_type:[...document.querySelectorAll('input[name="id_type_choice"]:checked')].map(x=>x.value).join('、')||null,id_front_path:null,id_back_path:null,smoking:fd.get('smoking')||null,tattoo:fd.get('tattoo')||null,tattoo_detail:String(fd.get('tattoo_detail')||'').trim()||null,experience:fd.get('experience')||null,work_history:experience.value==='あり'?collectHistories():[],status};
 }
 helpBtn.onclick=async()=>{
  if(!confirm('スタッフを呼びますか？'))return;
@@ -85,6 +85,12 @@ form.onsubmit=async e=>{
   if(tattoo.value==='あり'&&!tattooDetailInput.value.trim()){tattooDetailInput.focus();throw new Error('タトゥーの場所・大きさを入力してください')}
   if(!document.querySelector('input[name="recruit_source_choice"]:checked'))throw new Error('求人媒体を1つ以上選択してください');
   if(!document.querySelector('input[name="id_type_choice"]:checked'))throw new Error('身分証の種類を1つ以上選択してください');
+  if(experience.value==='あり'){
+   const first=histories.querySelector('.history');
+   const shop=first?.querySelector('[data-k="shop"]');
+   const period=first?.querySelector('[data-k="period"]');
+   if(!shop?.value.trim()||!period?.value.trim()){if(!first)appendHistory();(histories.querySelector('[data-k="shop"]')&&!histories.querySelector('[data-k="shop"]').value.trim()?histories.querySelector('[data-k="shop"]'):histories.querySelector('[data-k="period"]'))?.focus();throw new Error('経験ありの場合は勤務歴1の店名と勤務期間を入力してください');}
+  }
   submitBtn.disabled=true;
   msg.textContent='登録処理中です…';
   const applicantId=uuid();
