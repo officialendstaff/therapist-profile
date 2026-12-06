@@ -1452,7 +1452,7 @@ async function refreshInterviewLists(){
  if(new URLSearchParams(location.search).has('detailInterview')){
   await refreshLineInboxReadOnly();
  }
- storeMetricsHistoricalMonthly=data.historicalMonthly||[];storeMetricsRecentInquiryMonthly=data.recentInquiryMonthly&&typeof data.recentInquiryMonthly==='object'&&!data.recentInquiryError?data.recentInquiryMonthly:null;const lineApplicantLookup=new Map(lineInboxReadOnly.applicants.map(x=>[String(x.accountId)+':'+String(x.lineUserId),x]));const profileLookup=linePictureLookup();const links=new Map((data.links||[]).map(x=>[String(x.interview_id),x]));const manualApplicants=new Map((data.manualApplicants||[]).map(x=>[String(x.interview_id),x]));const forms=new Map((data.forms||[]).map(x=>[String(x.id),x]));const formLinks=new Map((data.formLinks||[]).map(x=>[String(x.interview_id),forms.get(String(x.interview_applicant_id))]));const staff=new Map((data.staff||[]).map(x=>[String(x.user_id),x.display_name]));const histories=new Map();for(const h of data.history||[]){const id=String(h.interview_id);if(!histories.has(id))histories.set(id,[]);histories.get(id).push({type:h.event_type,scheduledAt:[h.original_date,h.original_time].filter(Boolean).join(' '),updatedAt:h.recorded_at||'',originalShop:h.original_shop||''})}
+ storeMetricsHistoricalMonthly=data.historicalMonthly||[];storeMetricsInquiryHourly=data.inquiryHourly&&typeof data.inquiryHourly==='object'&&!data.recentInquiryError?data.inquiryHourly:null;storeMetricsRecentInquiryMonthly=data.recentInquiryMonthly&&typeof data.recentInquiryMonthly==='object'&&!data.recentInquiryError?data.recentInquiryMonthly:null;const lineApplicantLookup=new Map(lineInboxReadOnly.applicants.map(x=>[String(x.accountId)+':'+String(x.lineUserId),x]));const profileLookup=linePictureLookup();const links=new Map((data.links||[]).map(x=>[String(x.interview_id),x]));const manualApplicants=new Map((data.manualApplicants||[]).map(x=>[String(x.interview_id),x]));const forms=new Map((data.forms||[]).map(x=>[String(x.id),x]));const formLinks=new Map((data.formLinks||[]).map(x=>[String(x.interview_id),forms.get(String(x.interview_applicant_id))]));const staff=new Map((data.staff||[]).map(x=>[String(x.user_id),x.display_name]));const histories=new Map();for(const h of data.history||[]){const id=String(h.interview_id);if(!histories.has(id))histories.set(id,[]);histories.get(id).push({type:h.event_type,scheduledAt:[h.original_date,h.original_time].filter(Boolean).join(' '),updatedAt:h.recorded_at||'',originalShop:h.original_shop||''})}
  liveInterviewLists.rows=(data.interviews||[]).map(x=>{const link=links.get(String(x.id)),form=formLinks.get(String(x.id)),manual=manualApplicants.get(String(x.id)),status=x.status;return {interviewId:x.id,reinterviewOf:x.reinterview_of,interviewerUserId:x.interviewer_user_id,name:manual?.applicant_name||form?.name||visibleLineName(link?.line_display_name),shop:x.shop,date:[x.interview_date,x.interview_time].filter(Boolean).join(' '),staff:staff.get(String(x.interviewer_user_id))||CHART_STAFF_SOURCE.find(v=>v.id===x.interviewer_user_id)?.name||'担当者未登録',status,updatedAt:x.updated_at||'',interviewEvents:histories.get(String(x.id))||[],confirmed:!!x.confirmed,confirmationLineSent:!!x.confirmation_line_sent,history:lineApplicantLookup.get(String(link?.account_id)+':'+String(link?.line_user_id))?.history?.length?lineApplicantLookup.get(String(link?.account_id)+':'+String(link?.line_user_id)).history:(histories.get(String(x.id))||[]),isManual:!!manual,age:manual?.applicant_age??null,recruitSource:manual?.recruit_source||'',accountId:link?.account_id,lineUserId:link?.line_user_id,picture:profileLookup.get(String(link?.account_id)+':'+String(link?.line_user_id))||link?.line_picture_url||'',messages:lineInboxReadOnly.applicants.find(a=>String(a.accountId)===String(link?.account_id)&&String(a.lineUserId)===String(link?.line_user_id))?.messages||[]}});liveInterviewLists.status='ready';liveInterviewLists.error='';updateSidebarCounts();renderChart();if(!$('myPagePanel').hidden)mpRenderAgenda();
  // Open a specific existing applicant detail when arriving from the personal schedule.
  const requestedInterview=new URLSearchParams(location.search).get('detailInterview');
@@ -1555,6 +1555,7 @@ function renderTodayTest(){updateSidebarCounts();const el=$('todayTestList');el.
 function bindStoreMetrics(){const shop=document.getElementById('storeMetricsShop'),month=document.getElementById('storeMetricsMonth');if(shop&&!shop.dataset.bound){shop.addEventListener('change',renderStoreMetrics);month.addEventListener('change',renderStoreMetrics);for(const [id,delta] of [['storeMetricsPrev',-1],['storeMetricsNext',1]])document.getElementById(id).addEventListener('click',()=>{const [y,m]=month.value.split('-').map(Number);const d=new Date(y,m-1+delta,1);const next=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const current=dateKey(new Date()).slice(0,7);month.value=next>current?current:next;renderStoreMetrics()});for(const year of [2025,2026])document.getElementById('storeMetrics'+year).addEventListener('click',()=>{month.value=year===new Date().getFullYear()?dateKey(new Date()).slice(0,7):year+'-12';renderStoreMetrics()});shop.dataset.bound='1'}}
 let storeMetricsHistoricalMonthly=[];
 let storeMetricsRecentInquiryMonthly=null;
+let storeMetricsInquiryHourly=null;
 let storeMetricsSheets=[];
 let storeMetricsHiringMedia=[];
 let storeMetricsSheetsStatus='idle';
@@ -2879,16 +2880,14 @@ chart.append(compare);
    {name:'面接実施',all:totalInterview,rose:roseInterview,color:'#f7a4ca',roseColor:'#e94290'}
   ]);
   const hourAll=Array(24).fill(0),hourRose=Array(24).fill(0);
-  if(lineReady){
-   for(const a of allKnownApplicants){const date=firstDate(a);if(!date||String(date).slice(0,4)!==String(yr))continue;
-    const h=new Date(date).getHours();if(Number.isInteger(h)&&h>=0&&h<24)hourAll[h]++;
-   }
-   for(const a of roseFirstApplicants){const date=firstDate(a);if(!date||String(date).slice(0,4)!==String(yr))continue;
-    const h=new Date(date).getHours();if(Number.isInteger(h)&&h>=0&&h<24)hourRose[h]++;
-   }
+  const hourReady=storeMetricsInquiryHourly!==null;
+  if(hourReady)for(const [key,counts] of Object.entries(storeMetricsInquiryHourly)){
+   const [account,period]=key.split(':');
+   if(!knownAccountIds.has(account)||!period||period.slice(0,4)!==String(yr)||!Array.isArray(counts))continue;
+   for(let h=0;h<24;h++){const n=Number(counts[h])||0;hourAll[h]+=n;if(account==='rose')hourRose[h]+=n;}
   }
-  overlayBars(roseSection('初回問合せ時間｜時間帯別'),Array.from({length:24},(_,i)=>String(i)),[
-   {name:'初回問合せ',all:lineReady?hourAll:Array(24).fill(null),rose:lineReady?hourRose:Array(24).fill(null),color:'#a4d8d0',roseColor:'#08a994'}
+  overlayBars(roseSection('初回問合せ時間｜時間帯別（年間・記録分）'),Array.from({length:24},(_,i)=>String(i)),[
+   {name:'初回問合せ',all:hourReady?hourAll:Array(24).fill(null),rose:hourReady?hourRose:Array(24).fill(null),color:'#a4d8d0',roseColor:'#08a994'}
   ]);
   const comparePanel=(title,nowCounts,oldCounts,ready)=>{
   const cmp=roseSection(title);
