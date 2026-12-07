@@ -755,7 +755,7 @@ async function refreshChatLogin(){
 }
 function showError(msg){$("error").textContent=msg;$("error").hidden=false}
 function clearError(){$("error").textContent="";$("error").hidden=true}
-function unauthorized(){readAcknowledgements.clear();$("app").hidden=true;token="";threadId="";sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);location.replace("/therapist-profile/staff/management-top/");}
+function unauthorized(){localStorage.removeItem("mattan-recruit-auth");sessionStorage.removeItem("mattan-recruit-auth");readAcknowledgements.clear();$("app").hidden=true;token="";threadId="";sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);location.replace("/therapist-profile/staff/management-top/");}
 async function call(action,params={}){
  try{return await request(API,{action,staff_token:token,...params})}
  catch(e){if(e.status===401)unauthorized();throw e}
@@ -995,7 +995,7 @@ async function connectExisting(){
     const available=await request(API,{action:"staff_list",store:$("store").value});
     items=available.threads||[];listInitialized=true;$("gate").hidden=true;$("app").hidden=false;
     drawList();clearError();$("gateError").textContent="";void syncPushIfGranted();return;
-   }catch(error){token="";}
+   }catch(error){token="";if(error.status===401){unauthorized();return;}}
   }
   const old=stored();
   if(/^[0-9a-f]{64}$/.test(old)){
