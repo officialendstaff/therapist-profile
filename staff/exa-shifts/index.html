@@ -993,8 +993,7 @@ const lastKnownDate=latestDates.length?latestDates[latestDates.length-1]:null;
 const days=[...entries.values()].filter(r=>!r.is_dummy_shift&&!r.is_pre_off&&!absence.has(t.exa_id+"|"+r.work_date)).length;
 const zeros=valid.filter(r=>!absence.has(t.exa_id+"|"+r.work_date)&&per.get(t.exa_id+"|"+r.work_date)===0).length;
 const categoryClass={provisional_hidden:"state-provisional",pending_documents:"state-paperwork",long_leave:"state-leave",dummy_use:"state-dummy"}[t.operating_category]||(group==="dummy"?"state-dummy":"");
-const surveyId=surveyLinks.find(l=>l.exa_id===t.exa_id)?.sheet_person_id;
-const survey=surveyScores.find(x=>x.sheet_person_id===surveyId);
+const survey=resolveSurveyScore(t.exa_id);
 const responseCount=survey?.response_count??0;
 // 最新のアンケートを優先。未集計の場合のみ過去の採点控えを表示（回答数を合算しない）。
 const latestCount=Number(survey?.response_count||0);
@@ -1233,36 +1232,29 @@ $("interviewLinkConfirm").onclick=async()=>{
  }catch(e){showMsg("面接情報の紐づけに失敗しました："+(e.message||String(e)),true);}
  finally{linkingInterview=false;$("interviewLinkConfirm").disabled=false;}
 };
-// Survey scores are a read-only snapshot of the connected sheet's ID tab.
-// EXA and sheet IDs are only joined by a manager-confirmed mapping.
+// Canonical survey key is store + EXA ID; preserve confirmed legacy mappings only when canonical data is absent.
+function resolveSurveyScore(exaId){
+ const id=Number(exaId),canonical=surveyScores.find(x=>String(x.sheet_person_id).toUpperCase()==="ROSE:"+id);
+ if(canonical)return canonical;
+ const linked=surveyLinks.find(x=>Number(x.exa_id)===id);
+ return linked?surveyScores.find(x=>x.sheet_person_id===linked.sheet_person_id):undefined;
+}
 async function loadSurveyLink(exaId){
  const request=++surveyRequest;
  const status=$("surveyLinkState"),btn=$("surveyLinkOpen"),panel=$("surveyLinkPanel");
  panel.classList.add("hide");btn.classList.add("hide");
  status.textContent="評価情報を確認中…";
  $("therapistSurveyCount").textContent="—";$("therapistSurveyScore").textContent="—";
- const linked=surveyLinks.find(x=>x.exa_id===exaId);
- const score=linked&&surveyScores.find(x=>x.sheet_person_id===linked.sheet_person_id);
+ const score=resolveSurveyScore(exaId);
  if(score){
   $("therapistSurveyCount").textContent=Number(score.response_count)+"件";
   $("therapistSurveyScore").textContent=Number(score.response_count)>=1&&score.score_100!==null?Number(score.score_100).toFixed(1)+"点":"—";
   status.textContent="";
  }else{
-  status.textContent=linked?"評価データなし":"";
+  $("therapistSurveyCount").textContent="0件";
+  status.textContent="アンケート集計なし";
  }
- try{
-  const allowed=await client.rpc("can_link_therapist_interview");
-  if(allowed.error)throw allowed.error;
-  if(request!==surveyRequest)return;
-  if(!allowed.data||linked)return;
-  const used=new Set(surveyLinks.map(x=>x.sheet_person_id));
-  const choice=$("surveyPersonChoice");choice.replaceChildren();
-  const first=document.createElement("option");first.value="";first.textContent="管理ID・源氏名を選択";choice.appendChild(first);
-  for(const row of surveyScores.filter(x=>x.rose_stage_name&&!used.has(x.sheet_person_id)).sort((a,b)=>a.sheet_person_id.localeCompare(b.sheet_person_id))){
-   const o=document.createElement("option");o.value=row.sheet_person_id;o.textContent=row.sheet_person_id+"｜"+row.rose_stage_name+"（回答"+row.response_count+"件）";choice.appendChild(o);
-  }
-  btn.classList.remove("hide");
- }catch(e){if(request===surveyRequest)status.textContent+="｜権限確認失敗："+(e.message||String(e))}
+
 }
 $("surveyLinkOpen").onclick=()=>{$("surveyLinkPanel").classList.toggle("hide")};
 $("surveyLinkSave").onclick=async()=>{
@@ -1333,9 +1325,8 @@ function openResidency(button){
   $("residencyChoice").disabled=true;
   $("personRegistryState").textContent="閲覧専用";
   $("surveyLinkState").textContent="";
-  const matchedLink=surveyLinks.find(l=>Number(l.exa_id)===exaId);
-  const matchedScore=matchedLink&&surveyScores.find(x=>x.sheet_person_id===matchedLink.sheet_person_id);
-  $("therapistSurveyCount").textContent=matchedScore?Number(matchedScore.response_count)+"件":"—";
+  const matchedScore=resolveSurveyScore(exaId);
+  $("therapistSurveyCount").textContent=matchedScore?Number(matchedScore.response_count)+"件":"0件";
   $("therapistSurveyScore").textContent=matchedScore&&Number(matchedScore.response_count)>=1&&matchedScore.score_100!==null?Number(matchedScore.score_100).toFixed(1)+"点":"—";
   $("surveyLinkOpen").classList.add("hide");$("surveyLinkPanel").classList.add("hide");
   void staffShowPhoto(exaId);
