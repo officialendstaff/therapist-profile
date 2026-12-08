@@ -862,7 +862,7 @@ client.from("exa_shift_therapists").select("exa_id,stage_name,residency,employme
 client.from("exa_shift_entries").select("exa_id,work_date,start_minutes,end_minutes,is_dummy_shift,is_pre_off").eq("store_code","rose").gte("work_date",start).lte("work_date",end).order("work_date"),
 client.from("exa_shift_performance").select("exa_id,work_date,customer_count,attendance_status").eq("store_code","rose").gte("work_date",start).lte("work_date",end),
 client.from("exa_shift_sync_runs").select("finished_at,record_count,mode").eq("store_code","rose").eq("state","success").order("finished_at",{ascending:false}).limit(1),
-client.from("exa_shift_performance").select("exa_id,work_date,customer_count,attendance_status").eq("store_code","rose").lt("work_date",today()).limit(5000),
+(async()=>{const data=[];for(let offset=0;;offset+=500){const page=await client.from("exa_shift_performance").select("exa_id,work_date,customer_count,attendance_status").eq("store_code","rose").lte("work_date",today()).order("work_date").order("exa_id").range(offset,offset+499);if(page.error)return page;data.push(...(page.data||[]));if((page.data||[]).length<500)return {data,error:null};}})(),
 (async()=>{const data=[];for(let offset=0;;offset+=500){const page=await client.from("exa_shift_entries").select("exa_id,work_date,start_minutes,end_minutes,is_dummy_shift,is_pre_off").eq("store_code","rose").order("work_date").order("exa_id").range(offset,offset+499);if(page.error)return page;data.push(...(page.data||[]));if((page.data||[]).length<500)return {data,error:null};}})(),
 client.from("exa_survey_scores").select("sheet_person_id,rose_stage_name,response_count,score_100,synced_at").limit(1000),
 client.from("exa_survey_links").select("exa_id,sheet_person_id").eq("store_code","rose"),
@@ -979,7 +979,7 @@ for(let n=1;n<=daysIn();n++){
 html+='</tr></thead><tbody>';
 for(const [label,list,group] of [["在籍",real,"real"],["退店",dummy,"dummy"]]){if(staffView!=="all"&&staffView!==group)continue;
 if(staffView==="all")html+='<tr class="group"><td colspan="'+(daysIn()+5)+'">'+label+"（"+list.length+"名）</td></tr>";
-for(const t of list){const entries=byId.get(t.exa_id)||new Map(),valid=[...entries.values()].filter(r=>r.work_date<today()&&(!isDummy(t))&&!r.is_dummy_shift&&per.has(t.exa_id+"|"+r.work_date));const historical=historyPerformances.filter(p=>p.exa_id===t.exa_id&&p.attendance_status!=="absent");const avg=historical.length?(historical.reduce((sum,p)=>sum+p.customer_count,0)/historical.length).toFixed(1):"—";
+for(const t of list){const entries=byId.get(t.exa_id)||new Map(),valid=[...entries.values()].filter(r=>r.work_date<today()&&(!isDummy(t))&&!r.is_dummy_shift&&per.has(t.exa_id+"|"+r.work_date));const historical=historyPerformances.filter(p=>p.exa_id===t.exa_id&&p.attendance_status!=="absent"&&p.customer_count!=null&&Number.isFinite(Number(p.customer_count)));const avg=historical.length?(historical.reduce((sum,p)=>sum+Number(p.customer_count),0)/historical.length).toFixed(1):"—";
 const rawName=String(t.stage_name||"ID "+t.exa_id);
 const nameParts=rawName.match(/^(.+?)-([^-]+)-$/);
 const stageName=nameParts?nameParts[1]:rawName;
@@ -1034,6 +1034,7 @@ else if(planned){
  html+=safe(range(r||{start_minutes:planned.start,end_minutes:planned.end}));
 }
 else if(r&&past&&group==="real"&&!r.is_dummy_shift)html+='<button type="button" class="edit-count '+(absence.has(t.exa_id+"|"+day)?"absent-entry":"")+'" data-id="'+t.exa_id+'" data-date="'+day+'">'+(absence.has(t.exa_id+"|"+day)?"当欠":value===undefined?"＋":value)+'</button>';
+else if(r&&day===today()&&group==="real"&&!r.is_dummy_shift)html+=safe(range(r))+'<br><button type="button" class="edit-count '+(absence.has(t.exa_id+"|"+day)?"absent-entry":"")+'" data-id="'+t.exa_id+'" data-date="'+day+'">'+(absence.has(t.exa_id+"|"+day)?"当欠":value===undefined?"＋":value)+'</button>';
 else if(r&&group==="dummy")html+=safe(range(r));
 else if(r&&!past)html+=safe(range(r));
 else if(r&&past&&r.is_dummy_shift)html+=safe(range(r));
