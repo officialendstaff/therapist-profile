@@ -117,8 +117,8 @@ html.embedded,body.embedded{height:100%;overflow:hidden;width:var(--embed-width,
 (()=>{
 "use strict";
 const API="https://vjjnkflbfsjihwzjsjpr.supabase.co/functions/v1/booking-chat";
-const STORES=["Grand Luxe","LUXY OSAKA","Un Secret","薔薇と紳士","BUSTY OSAKA"];
-const COLORS={"Grand Luxe":"#8166a8","LUXY OSAKA":"#397bc3","Un Secret":"#138c80","薔薇と紳士":"#bf6f8e","BUSTY OSAKA":"#b8814a"};
+const STORES=["Grand Luxe","LUXY OSAKA","Sweetest Tune","薔薇と紳士","BUSTY OSAKA"];
+const COLORS={"Grand Luxe":"#8166a8","LUXY OSAKA":"#397bc3","Sweetest Tune":"#138c80","薔薇と紳士":"#bf6f8e","BUSTY OSAKA":"#b8814a"};
 const $=id=>document.getElementById(id);
 const search=new URLSearchParams(location.search);
 const store=search.get("store");
@@ -126,7 +126,7 @@ const embedded=search.get("embed")==="1";
 const allowedEmbedOrigins={
  "Grand Luxe":new Set(["https://grandluxe-osaka.com","https://www.grandluxe-osaka.com"]),
  "LUXY OSAKA":new Set(["https://luxy-spa.com","https://www.luxy-spa.com"]),
- "Un Secret":new Set(["https://unsecret-osaka.com","https://www.unsecret-osaka.com"]),
+ "Sweetest Tune":new Set([]), // Official domain pending
  "薔薇と紳士":new Set(["https://rose-gentleman.com","https://www.rose-gentleman.com"]),
  "BUSTY OSAKA":new Set(["https://busty-osaka.com","https://www.busty-osaka.com"])
 };
@@ -152,7 +152,7 @@ if(embedded){
  });
 
 }
-const key="l_group_booking_chat_token_v1";
+const key=store==="Sweetest Tune"?"l_group_sweetest_tune_booking_chat_token_v1":"l_group_booking_chat_token_v1";
 let parentViewportHeight=0;
 let latestScrollFrame=0;
 function scrollToLatest(){

@@ -336,7 +336,7 @@ header{flex-wrap:wrap}#customerTestLink{margin-left:auto}header #reload{margin-l
 <header class="lg-common-header"><div class="lg-header-brand"><a class="lg-header-home" href="/therapist-profile/staff/management-top/" title="総合管理TOPへ戻る"><img src="/therapist-profile/staff/interview-sheet-preview/icons/murakami-pc.webp" alt="" onerror="this.style.display='none'"><span>村上 TOP</span></a><span class="lg-header-divider"></span><img class="lg-header-section-icon" src="/therapist-profile/staff/assets/favicons/chat.svg" alt=""><strong>チャット管理</strong></div><div class="lg-chat-header-actions"><span class="unread-total" id="unreadTotal" aria-live="polite">未読 0件</span><details id="notificationSettings" class="chat-notification-settings"><summary aria-label="通知設定を開く">通知設定</summary><div class="chat-notification-panel" role="group" aria-label="チャットの通知設定"><strong>通知設定</strong><button id="pushEnable" type="button" data-enabled="false">プッシュ通知を有効化</button><button id="pushTest" type="button" disabled>通知テスト</button><button id="notifyToggle" type="button" aria-pressed="false">画面内通知音 OFF</button><p id="pushStatus" aria-live="polite">未設定</p></div></details><button id="reload" type="button">情報更新</button></div></header>
 <div id="error" class="alert" hidden role="alert"></div>
 <div class="layout" id="layout">
-<div class="aside"><div class="filters"><select id="store" aria-label="店舗を切り替える"><option value="all">全店舗</option><option value="Grand Luxe">Grand Luxe</option><option value="LUXY OSAKA">LUXY OSAKA</option><option value="Un Secret">Un Secret</option><option value="薔薇と紳士">薔薇と紳士</option><option value="BUSTY OSAKA">BUSTY OSAKA</option></select><div class="filters-extra"><input id="threadSearch" type="search" placeholder="お客様・店舗を検索" aria-label="会話を検索"><button id="unreadOnly" type="button" aria-pressed="false">未読のみ</button></div><div class="hint" id="summary">問い合わせを取得中です</div></div><div class="thread-list" id="threads"></div></div>
+<div class="aside"><div class="filters"><select id="store" aria-label="店舗を切り替える"><option value="all">全店舗</option><option value="Grand Luxe">Grand Luxe</option><option value="LUXY OSAKA">LUXY OSAKA</option><option value="Sweetest Tune">Sweetest Tune</option><option value="薔薇と紳士">薔薇と紳士</option><option value="BUSTY OSAKA">BUSTY OSAKA</option></select><div class="filters-extra"><input id="threadSearch" type="search" placeholder="お客様・店舗を検索" aria-label="会話を検索"><button id="unreadOnly" type="button" aria-pressed="false">未読のみ</button></div><div class="hint" id="summary">問い合わせを取得中です</div></div><div class="thread-list" id="threads"></div></div>
 <div class="chat-pane"><div class="thread-heading" id="heading"><button id="backToList" type="button">〈 一覧</button><strong id="threadTitle">チャットを選択してください</strong><button id="editCustomerName" class="edit-customer-name" type="button" hidden aria-label="お客様名を編集">✎ 名前変更</button><div id="relatedThreads" class="related"></div></div><div class="message-list" id="messages"><div class="placeholder">左の一覧から会話を選択してください。</div></div><form class="reply" id="reply" hidden><textarea id="draft" maxlength="2000" required placeholder="返信を入力（Enter：改行／Ctrl・Alt＋Enter：送信）" aria-label="返信内容"></textarea><button id="send" class="primary" type="submit">送信</button></form></div>
 </div></div>
 <dialog id="customerNameDialog" class="customer-name-dialog" aria-labelledby="customerNameDialogTitle">
@@ -422,7 +422,7 @@ $("pushTest").addEventListener("click",async()=>{
  finally{$("pushTest").disabled=!pushSubscription}
 });
 
-const acceptedStores=["all","Grand Luxe","LUXY OSAKA","Un Secret","薔薇と紳士","BUSTY OSAKA"];
+const acceptedStores=["all","Grand Luxe","LUXY OSAKA","Sweetest Tune","薔薇と紳士","BUSTY OSAKA"];
 const requestedStore=new URLSearchParams(location.search).get("store");
 $("store").value=acceptedStores.includes(requestedStore)?requestedStore:"all";
 function setCustomerTestLink(){/* Customer test link removed from the daily management UI. */}
@@ -552,7 +552,7 @@ function updateCounters(){
  document.title=(total?"("+total+") ":"")+defaultTitle;
 }
 
-const SHOP_THEME={"Grand Luxe":{"bg":"#E9E4F3","fg":"#674C92","border":"#C5B5DD"},"LUXY OSAKA":{"bg":"#E4EFFB","fg":"#32679E","border":"#A9C8EA"},"薔薇と紳士":{"bg":"#F9E5ED","fg":"#A34870","border":"#E9B3C8"},"Un Secret":{"bg":"#E5F2ED","fg":"#317A60","border":"#A9D6C3"},"BUSTY OSAKA":{"bg":"#FFF0DF","fg":"#9B612A","border":"#EBC79B"}};
+const SHOP_THEME={"Grand Luxe":{"bg":"#E9E4F3","fg":"#674C92","border":"#C5B5DD"},"LUXY OSAKA":{"bg":"#E4EFFB","fg":"#32679E","border":"#A9C8EA"},"薔薇と紳士":{"bg":"#F9E5ED","fg":"#A34870","border":"#E9B3C8"},"Sweetest Tune":{"bg":"#E5F2ED","fg":"#317A60","border":"#A9D6C3"},"BUSTY OSAKA":{"bg":"#FFF0DF","fg":"#9B612A","border":"#EBC79B"}};
 function makeStoreLabel(storeKey){
  const label=document.createElement("span");
  label.className="store-label";

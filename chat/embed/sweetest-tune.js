@@ -5,7 +5,7 @@ if(window.__LG_SWEETEST_TUNE_CHAT_WIDGET_RUNNING__)return;
 const script=document.currentScript;
 const allowedHosts=new Set(["officialendstaff.github.io"]);
 if(!allowedHosts.has(location.hostname))return;
-const preview=false; // Keep inactive until backend and actual host have been validated.
+const preview=location.hostname==="officialendstaff.github.io"&&script?.dataset.preview==="1";
 const base="https://officialendstaff.github.io/therapist-profile/chat/";
 const chatOrigin=new URL(base).origin;
 const guestStore="Sweetest Tune";
