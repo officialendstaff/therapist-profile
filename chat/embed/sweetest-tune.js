@@ -1,4 +1,4 @@
-/* L GROUP | Sweetest Tune embedded HP chat launcher */
+/* L GROUP | Sweet Tune embedded HP chat launcher */
 (()=>{
 "use strict";
 if(window.__LG_SWEETEST_TUNE_CHAT_WIDGET_RUNNING__)return;
@@ -8,7 +8,7 @@ if(!allowedHosts.has(location.hostname))return;
 const preview=location.hostname==="officialendstaff.github.io"&&script?.dataset.preview==="1";
 const base="https://officialendstaff.github.io/therapist-profile/chat/";
 const chatOrigin=new URL(base).origin;
-const guestStore="Sweetest Tune";
+const guestStore="Sweetest Tune"; // Stable internal identifier for existing chat history.
 const tokenKey="lgroup_sweetest_tune_booking_chat_token_v1";
 const readKeyPrefix="lgroup_sweetest_tune_chat_readthrough_v1_";
 const staffMessageIds=new Set();
@@ -78,7 +78,7 @@ function renderUnread(){
  badge.hidden=count===0;
  badge.textContent=count>99?"99+":String(count);
  const button=root.querySelector(".lg-chat-launcher");
- button.setAttribute("aria-label",count?("Sweetest Tuneへチャットでお問い合わせ、未読"+count+"件"):"Sweetest Tuneへチャットでお問い合わせ");
+ button.setAttribute("aria-label",count?("Sweet Tuneへチャットでお問い合わせ、未読"+count+"件"):"Sweet Tuneへチャットでお問い合わせ");
 }
 function markRead(){
  if(!staffMessageIds.size)return renderUnread();
@@ -195,7 +195,7 @@ function createWidget(){
  backdrop.className="lg-chat-backdrop";backdrop.hidden=true;
  const button=document.createElement("button");
  button.className="lg-chat-launcher";button.type="button";
- button.setAttribute("aria-label","Sweetest Tuneへチャットでお問い合わせ");
+ button.setAttribute("aria-label","Sweet Tuneへチャットでお問い合わせ");
  button.setAttribute("aria-expanded","false");
  const icon=document.createElement("span");icon.className="lg-chat-icon";
  icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.8 7.8 0 0 1-8 7.5 9.2 9.2 0 0 1-3.6-.7L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 11.5h7"/></svg>';
@@ -204,16 +204,16 @@ function createWidget(){
  button.append(icon,document.createTextNode("チャットでお問い合わせ"),badge);
  const panel=document.createElement("section");
  panel.className="lg-chat-panel";panel.hidden=true;panel.id="lg-chat-panel";
- panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Sweetest Tune お問い合わせチャット");
+ panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Sweet Tune お問い合わせチャット");
  const header=document.createElement("header");header.className="lg-chat-head";
- const title=document.createElement("strong");title.textContent="Sweetest Tune｜お問い合わせ";
+ const title=document.createElement("strong");title.textContent="Sweet Tune｜お問い合わせ";
  const profileButton=document.createElement("button");profileButton.className="lg-chat-profile";profileButton.type="button";profileButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.3 3.6-7.5 8-7.5s8 3.2 8 7.5Z"/></svg>';profileButton.setAttribute("aria-label","お客様情報の登録・変更");
  const close=document.createElement("button");close.className="lg-chat-close";close.type="button";
  close.textContent="×";close.setAttribute("aria-label","チャットを閉じる");
  const headerActions=document.createElement("div");headerActions.className="lg-chat-actions";headerActions.append(profileButton,close);
  header.append(title,headerActions);
  frame=document.createElement("iframe");
- frame.className="lg-chat-frame";frame.title="Sweetest Tune チャット";
+ frame.className="lg-chat-frame";frame.title="Sweet Tune チャット";
  frame.loading="eager";frame.referrerPolicy="strict-origin-when-cross-origin";
  frame.setAttribute("sandbox","allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
  frame.setAttribute("scrolling","no");

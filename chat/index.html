@@ -121,7 +121,8 @@ const STORES=["Grand Luxe","LUXY OSAKA","Sweetest Tune","薔薇と紳士","BUSTY
 const COLORS={"Grand Luxe":"#8166a8","LUXY OSAKA":"#397bc3","Sweetest Tune":"#138c80","薔薇と紳士":"#bf6f8e","BUSTY OSAKA":"#b8814a"};
 const $=id=>document.getElementById(id);
 const search=new URLSearchParams(location.search);
-const store=search.get("store");
+const requestedStore=search.get("store");
+const store=requestedStore==="Sweet Tune"?"Sweetest Tune":requestedStore;
 const embedded=search.get("embed")==="1";
 const allowedEmbedOrigins={
  "Grand Luxe":new Set(["https://grandluxe-osaka.com","https://www.grandluxe-osaka.com"]),
@@ -217,10 +218,10 @@ function reportStaffMessages(messages){
 }
 if(!STORES.includes(store)){
  $("chooser").hidden=false;
- for(const name of STORES){const a=document.createElement("a");a.href="?store="+encodeURIComponent(name);a.textContent=name;$("storeLinks").append(a)}
+ for(const name of STORES){const a=document.createElement("a");a.href="?store="+encodeURIComponent(name);a.textContent=name==="Sweetest Tune"?"Sweet Tune":name;$("storeLinks").append(a)}
  return;
 }
-$("chatScreen").hidden=false;$("storeTitle").textContent=store;
+$("chatScreen").hidden=false;$("storeTitle").textContent=store==="Sweetest Tune"?"Sweet Tune":store;
 document.documentElement.style.setProperty("--accent",COLORS[store]);
 const err=(message)=>{$("error").textContent=message;$("error").hidden=false;};
 const clearErr=()=>{$("error").textContent="";$("error").hidden=true;};
