@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="build" content="rose-auth-v2-20261107">
+<meta name="robots" content="noindex,nofollow"><meta name="build" content="sweetest-tune-label-20261209">
 <meta http-equiv="Cache-Control" content="no-store"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../interview-sheet-preview/icons/recruit-180.png">
 <link rel="icon" type="image/svg+xml" href="/therapist-profile/staff/assets/favicons/chat.svg?v=20261107">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; connect-src https://vjjnkflbfsjihwzjsjpr.supabase.co; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
@@ -472,7 +472,10 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
 #app .thread-list .thread .customer-list-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:6px}
 #app .thread-list .thread .customer-list-phones{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 #app .thread-list .thread .customer-list-body strong.customer-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
-</style></head><body>
+</style><style id="sweetest-tune-label-style">
+.store-label.store-label-sweetest-tune{background:#E5F2ED;color:#317A60;border:1px solid #A9D6C3;border-radius:6px;font-weight:750;}
+</style>
+</head><body>
 <div id="authLoading" role="status" aria-live="polite"><span class="auth-spinner" aria-hidden="true"></span><span>管理者認証を確認中…</span></div>
 <div id="gate" class="lg-interview-login" hidden><div class="auth-card">
 <aside class="auth-brand-panel" aria-hidden="true">
@@ -725,8 +728,10 @@ const SHOP_THEME={"Grand Luxe":{"bg":"#E9E4F3","fg":"#674C92","border":"#C5B5DD"
 function makeStoreLabel(storeKey){
  const label=document.createElement("span");
  label.className="store-label";
- const name=storeKey==="LUXY"?"LUXY OSAKA":String(storeKey||"");
+ const rawName=String(storeKey||"").trim();
+ const name=rawName==="LUXY"?"LUXY OSAKA":rawName;
  label.textContent=name;
+ if(name==="Sweetest Tune")label.classList.add("store-label-sweetest-tune");
  const theme=SHOP_THEME[name];
  if(theme){label.style.background=theme.bg;label.style.color=theme.fg;label.style.borderColor=theme.border}
  return label;
