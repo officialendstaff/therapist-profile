@@ -244,7 +244,7 @@ body:has(.lg-interview-login:not(.hide):not(.hidden)) .page>.topbar{display:none
 .contact-time{white-space:nowrap;font-variant-numeric:tabular-nums;color:#41566f;font-size:13px!important}
 @media(max-width:650px){.dialog{width:calc(100vw - 18px)}.dialog-head{padding:13px 14px}.dialog-head h2{font-size:16px}.dialog-header-controls select{min-width:0;width:120px;padding:8px}.list-wrap{padding:0 10px 14px}.list-wrap th,.list-wrap td{padding:10px 8px;font-size:12px}}
 </style><style>
-#birthdayCalendar{overflow:auto;padding:18px;background:#fff}.dialog.calendar-mode{width:min(1180px,calc(100vw - 24px));max-height:94vh}.bc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.bc-month{border:1px solid #d6dce4;border-radius:8px;padding:9px;background:white;color:#1b304b;text-align:left;cursor:pointer}.bc-month h3{margin:0 0 8px;font-size:14px}.bc-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.bc-day,.bc-week{text-align:center;font-size:11px;padding:4px 0;min-width:0}.bc-day.past{background:#edf0f3;color:#87919e}.bc-day.event{background:#f5dfad;color:#704c16;font-weight:bold}.bc-day.event.past{background:#dce1e7;color:#697585}.bc-day.today{outline:2px solid #b94343;outline-offset:-2px}.bc-detail .bc-day{min-height:76px;border:1px solid #e2e6ec;padding:6px;text-align:left;font-size:14px}.bc-person{display:block;overflow-wrap:anywhere;font-size:12px;margin-top:4px}.bc-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.bc-toolbar button{border:1px solid #c8d4e3;background:white;color:#1b304b;padding:8px 12px;border-radius:5px;cursor:pointer}.bc-toolbar button.active{background:#1b304b;color:white}@media(max-width:800px){.bc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bc-detail .bc-day{min-height:64px;padding:3px}.bc-person{font-size:10px}}
+#birthdayCalendar{overflow:auto;padding:18px;background:#fff}.dialog.calendar-mode{width:min(1180px,calc(100vw - 24px));max-height:94vh}.bc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.bc-month{border:1px solid #d6dce4;border-radius:8px;padding:9px;background:white;color:#1b304b;text-align:left;cursor:pointer}.bc-month h3{margin:0 0 8px;font-size:14px}.bc-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.bc-day,.bc-week{text-align:center;font-size:11px;padding:4px 0;min-width:0}.bc-day.past{background:#edf0f3;color:#87919e}.bc-day.event{background:#f5dfad;color:#704c16;font-weight:bold}.bc-day.event.past{background:#dce1e7;color:#697585}.bc-day.today{outline:2px solid #b94343;outline-offset:-2px}.bc-detail .bc-day{min-height:76px;border:1px solid #e2e6ec;padding:6px;text-align:left;font-size:14px}.bc-person{display:block;overflow-wrap:anywhere;font-size:12px;margin-top:4px}.bc-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.bc-toolbar button{border:1px solid #c8d4e3;background:white;color:#1b304b;padding:8px 12px;border-radius:5px;cursor:pointer}.bc-toolbar button.active{background:#1b304b;color:white}.bc-range{font-size:14px;color:#1b304b;text-align:center;min-width:160px}.bc-month.bc-current-month{border:2px solid #b59a68;padding:8px}.bc-toolbar button:focus-visible,.bc-month:focus-visible{outline:2px solid #577b9b;outline-offset:2px}@media(max-width:800px){.bc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bc-detail .bc-day{min-height:64px;padding:3px}.bc-person{font-size:10px}}
 </style><style id="management-birthday-current-month-20261110">.birthday-today{background:#fff2db!important}.birthday-today .therapist-name-cell strong{color:#a25300!important}.birthday-today td:nth-child(3){color:#a25300;font-weight:800}</style><style id="management-birthday-five-store-status-20261113">
 #listBody tr.birthday-today td{background:#fff0cf!important;border-bottom-color:#efce82!important}
 #listBody tr.birthday-today td:first-child{box-shadow:inset 4px 0 #d99825}
@@ -276,7 +276,7 @@ body:has(.lg-interview-login:not(.hide):not(.hidden)) .page>.topbar{display:none
  <div class="dashboard action-dashboard">
   <section class="panel action-panel final-panel"><h2><span>◷</span>最終出勤</h2><div class="count" id="finalCount">—<small>名</small></div><div class="sub">退勤前に次回シフトを決める！</div><button data-open="final">対象者を確認</button></section>
   <section class="panel action-panel outside-panel"><h2><span>◫</span>実働外</h2><div class="count" id="outsideCount">—<small>名</small></div><div class="sub">本人に連絡して次回出勤を確保！</div><button data-open="outside">連絡対象者を確認</button></section>
-  <section class="panel birthday-panel"><h2><span>♧</span>誕生日</h2><div class="count" id="birthdayCount">—<small>名</small></div><div class="sub">今月の誕生日（薔薇と紳士）</div><button data-open="birthday">年間カレンダー</button></section>
+  <section class="panel birthday-panel"><h2><span>♧</span>誕生日</h2><div class="count" id="birthdayCount">—<small>名</small></div><div class="sub">今月の誕生日（薔薇と紳士）</div><button data-open="birthday">誕生日カレンダー</button></section>
  </div>
 
  <h2 class="section-heading">管理メニュー</h2>
@@ -321,10 +321,18 @@ function birthdayPeriodLabel(){
  const d=birthdayTargetDate(birthdayMonthOffset);
  return d.getFullYear()+"年"+(d.getMonth()+1)+"月";
 }
-let bcYear=0,bcMonth=0,bcRows=[];
+let bcOffset=0,bcSelected=null,bcRows=[],bcObservedMonth="";
+const bcMonthKey=date=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+const bcMonthLabel=date=>date.getFullYear()+"年"+(date.getMonth()+1)+"月";
+function bcMove(offset){bcOffset=offset;bcSelected=null;render()}
+function bcCheckMonthChange(){
+ const month=bcMonthKey(birthdayToday());
+ if(mode!=="birthday"||month===bcObservedMonth)return;
+ bcObservedMonth=month;bcOffset=0;bcSelected=null;void loadBirthdayMonth();
+}
 async function loadBirthdayMonth(){
  if(mode!=="birthday")return;
- const request=++birthdayMonthRequest,year=bcYear;
+ const request=++birthdayMonthRequest,year=birthdayToday().getFullYear();
  birthdayMonthLoading=true;birthdayMonthError="";bcRows=[];render();
  try{
   const result=await client.rpc(staffRestricted?"management_staff_birthdays_rose_annual":"management_birthdays_rose_annual",{p_year:year});
@@ -337,27 +345,34 @@ async function loadBirthdayMonth(){
 }
 function renderBirthdayCalendar(){
  const root=$("birthdayCalendar");root.replaceChildren();
- const now=birthdayToday(),current=now.getFullYear(),today=new Date(current,now.getMonth(),now.getDate());
- text($("dialogTitle"),"誕生日カレンダー");text($("dialogSub"),"薔薇と紳士 ｜ "+bcYear+"年");
+ const now=birthdayToday(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const months=Array.from({length:12},(_,i)=>new Date(now.getFullYear(),now.getMonth()+bcOffset+i,1));
+ const selected=months.find(date=>bcMonthKey(date)===bcSelected)||null;
+ const period=bcMonthLabel(months[0])+" ～ "+bcMonthLabel(months[11]);
+ text($("dialogTitle"),"誕生日カレンダー");text($("dialogSub"),"薔薇と紳士 ｜ "+period);
  const toolbar=mk("div","");toolbar.className="bc-toolbar";
- for(const year of [current,current+1]){
-  const b=mk("button",year+"年（"+(year===current?"今年":"翌年")+"）");b.type="button";b.classList.toggle("active",bcYear===year);b.onclick=()=>{if(bcYear!==year){bcYear=year;bcMonth=0;void loadBirthdayMonth()}};toolbar.append(b);
- }
- if(bcMonth){const b=mk("button","年間表示に戻る");b.type="button";b.onclick=()=>{bcMonth=0;render()};toolbar.append(b)}
+ const prev=mk("button","‹ 前月");prev.type="button";prev.setAttribute("aria-label","表示開始月を1カ月戻す");prev.onclick=()=>bcMove(bcOffset-1);
+ const label=mk("strong",period);label.className="bc-range";label.setAttribute("aria-live","polite");
+ const next=mk("button","翌月 ›");next.type="button";next.setAttribute("aria-label","表示開始月を1カ月進める");next.onclick=()=>bcMove(bcOffset+1);
+ const currentButton=mk("button","当月に戻る");currentButton.type="button";currentButton.classList.toggle("active",bcOffset===0);currentButton.onclick=()=>bcMove(0);
+ toolbar.append(prev,label,next,currentButton);
+ if(selected){const b=mk("button","12カ月表示に戻る");b.type="button";b.onclick=()=>{bcSelected=null;render()};toolbar.append(b)}
  root.append(toolbar);
  if(birthdayMonthLoading){root.append(mk("p","読み込み中です。"));return}
  if(birthdayMonthError){root.append(mk("p","誕生日を取得できませんでした："+birthdayMonthError));const b=mk("button","再取得");b.onclick=()=>void loadBirthdayMonth();root.append(b);return}
- const grid=mk("div","");grid.className=bcMonth?"bc-detail":"bc-grid";
- for(const month of (bcMonth?[bcMonth]:Array.from({length:12},(_,i)=>i+1))){
-  const records=bcRows[month-1]||[],panel=mk(bcMonth?"section":"button","");panel.className="bc-month";
-  if(!bcMonth){panel.type="button";panel.onclick=()=>{bcMonth=month;render()}}
-  panel.append(mk("h3",month+"月 ｜ "+records.length+"名"));
+ const grid=mk("div","");grid.className=selected?"bc-detail":"bc-grid";
+ for(const monthDate of (selected?[selected]:months)){
+  const year=monthDate.getFullYear(),month=monthDate.getMonth()+1;
+  const records=bcRows[month-1]||[],panel=mk(selected?"section":"button","");panel.className="bc-month";
+  if(bcMonthKey(monthDate)===bcMonthKey(today))panel.classList.add("bc-current-month");
+  if(!selected){panel.type="button";panel.onclick=()=>{bcSelected=bcMonthKey(monthDate);render()}}
+  panel.append(mk("h3",bcMonthLabel(monthDate)+" ｜ "+records.length+"名"));
   const days=mk("div","");days.className="bc-days";
   for(const w of ["日","月","火","水","木","金","土"]){const el=mk("div",w);el.className="bc-week";days.append(el)}
-  for(let i=0;i<new Date(bcYear,month-1,1).getDay();i++)days.append(mk("div",""));
-  for(let d=1;d<=new Date(bcYear,month,0).getDate();d++){
-   const date=new Date(bcYear,month-1,d),people=records.filter(p=>Number(String(p.birthday||"").split("/")[1])===d);
-   const el=mk("div",d);el.className="bc-day";if(date<today)el.classList.add("past");if(+date===+today)el.classList.add("today");if(people.length){el.classList.add("event");if(bcMonth)for(const p of people){const n=mk("span",p.name||"名称未設定");n.className="bc-person";el.append(n)}else el.title=people.map(p=>p.name||"名称未設定").join("、")}days.append(el);
+  for(let i=0;i<new Date(year,month-1,1).getDay();i++)days.append(mk("div",""));
+  for(let d=1;d<=new Date(year,month,0).getDate();d++){
+   const date=new Date(year,month-1,d),people=records.filter(p=>Number(String(p.birthday||"").split("/")[1])===d);
+   const el=mk("div",d);el.className="bc-day";if(date<today)el.classList.add("past");if(+date===+today)el.classList.add("today");if(people.length){el.classList.add("event");if(selected)for(const p of people){const n=mk("span",p.name||"名称未設定");n.className="bc-person";el.append(n)}else el.title=people.map(p=>p.name||"名称未設定").join("、")}days.append(el);
   }
   panel.append(days);grid.append(panel);
  }
@@ -555,7 +570,7 @@ function render(){
 }
 function open(type){
  mode=type;
- if(type==="birthday"){bcYear=birthdayToday().getFullYear();bcMonth=0;bcRows=[];birthdayMonthError="";}
+ if(type==="birthday"){bcOffset=0;bcSelected=null;bcRows=[];bcObservedMonth=bcMonthKey(birthdayToday());birthdayMonthError="";}
  const selector=$("storeFilter");
  const storeOptions=type==="birthday"
   ?[["all","対象2店舗"],["rose","薔薇と紳士"],["busty","BUSTY OSAKA"]]
@@ -619,9 +634,9 @@ async function refreshOnOperatingDateChange(){
  if(authorized)await load();
  else if(mode)render();
 }
-setInterval(()=>{void refreshOnOperatingDateChange()},15000);
-window.addEventListener("focus",()=>{if(authorized){void load();if(mode==="birthday")void loadBirthdayMonth();}else void refreshOnOperatingDateChange()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshOnOperatingDateChange()});
+setInterval(()=>{bcCheckMonthChange();void refreshOnOperatingDateChange()},15000);
+window.addEventListener("focus",()=>{if(authorized){void load();if(mode==="birthday"){if(bcMonthKey(birthdayToday())!==bcObservedMonth)bcCheckMonthChange();else void loadBirthdayMonth();}}else void refreshOnOperatingDateChange()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){bcCheckMonthChange();void refreshOnOperatingDateChange()}});
 const staffLoginEndpoint=url+"/functions/v1/staff-display-login";
 async function staffLoginCall(payload){
  const response=await fetch(staffLoginEndpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(payload),cache:"no-store"});
