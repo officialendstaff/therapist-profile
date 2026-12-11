@@ -67,9 +67,9 @@
 /* Live recruitment LINE links, preserving button layout */
 .join-buttons a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;font-family:inherit}.join-buttons a:focus-visible{outline:2px solid #d1bd95;outline-offset:3px}
 
-/* Hero framing: crop the upper face without moving the logo or typography. */
-@media(max-width:899px){.hero-bg{inset:-10px 0 0;background-position:64% 0%}}
-@media(min-width:900px){.hero-bg:after{background-position:right calc(13% - 18px)}}
+/* Hero framing: retain the entire mouth, crop above the upper lip. */
+@media(max-width:899px){.hero-bg{inset:calc(-1 * clamp(9px,1.8vw,16px)) 0 0;background-position:64% 0%}}
+@media(min-width:900px){.hero-bg:after{background-position:right -10px}}
 
 /* Hero logo: champagne gold, preserving the original artwork and alpha channel. */
 .hero .logoimg{filter:url(#gl-logo-gold)}
