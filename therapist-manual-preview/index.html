@@ -136,27 +136,33 @@ img,video,canvas,iframe{max-width:100%;height:auto}
 @supports(overflow:clip){html,body{overflow-x:clip}}
 html,body{overflow:hidden;overscroll-behavior:none}
 
+
+/* Common Japanese wrapping rules */
+html,body{max-width:100%;overscroll-behavior-x:none}
+article p{word-break:normal;overflow-wrap:anywhere;line-break:strict}
+h1,article h2,article h3,.point,.equation{text-wrap:balance;word-break:normal;line-break:strict;overflow-wrap:anywhere}
+h1 .phrase,article h2 .phrase,.equation .phrase{display:inline-block;max-width:100%;white-space:normal}
+.toc-items .chapter{position:relative}.toc-items .chapter a::after{content:"";position:absolute;inset:0}
+
 </style></head><body id="top"><svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 15h10"/></symbol><symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol></svg><header><div class="title"><p>NEW THERAPIST ONBOARDING MANUAL</p><h1><span>稼ぐための</span><strong>思考と行動</strong></h1><p class="sub">選ばれ続けるセラピストになるために</p></div></header><main><section id="contents"><h2>CONTENTS</h2><ol class="chapters" id="chapters"><li class="chapter linked"><span class="num">00</span><a href="./introduction/">はじめに</a><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter linked"><span class="num">01</span><a href="./chapter-01/">稼ぎの構成・仕事を理解する</a><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">02</span><span>顧客満足とベネフィット</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">03</span><span>数値設定と新人期間</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">04</span><span>基礎行動① 出勤</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">05</span><span>基礎行動② 販売促進</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">06</span><span>基礎行動③ サービス</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">07</span><span>KPI・重要業績評価指標</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">08</span><span>顧客満足と本指名</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">09</span><span>今日からやること</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-</ol><p class="empty" id="empty" hidden>該当する章はありません。</p></section></main><nav class="bottom" aria-label="固定ナビゲーション"><div class="nav-inner"><button type="button" id="tocToggle" aria-controls="tocDrawer" aria-expanded="false"><svg aria-hidden="true"><use href="#list"/></svg>目次</button><a href="#top"><svg><use href="#up"/></svg>ページTOP</a><button disabled><svg><use href="#left"/></svg>前の章</button><a href="./introduction/"><svg><use href="#right"/></svg>次の章</a></div></nav><div id="tocLayer" class="toc-layer" hidden><aside id="tocDrawer" class="toc-panel" aria-labelledby="tocHeading"><div class="toc-heading"><h2 id="tocHeading">CONTENTS</h2><button type="button" id="tocClose" class="toc-close" aria-label="目次を閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="toc-items"><li class="chapter linked"><span class="num">00</span><a href="./introduction/">はじめに</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">02</span><a href="./chapter-02/">顧客満足とベネフィット</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">03</span><a href="./chapter-03/">数値設定と新人期間</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">04</span><a href="./chapter-04/">基礎行動① 出勤</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">05</span><a href="./chapter-05/">基礎行動② 販売促進</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">06</span><a href="./chapter-06/">基礎行動③ サービス</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">07</span><a href="./chapter-07/">KPI・重要業績評価指標</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">08</span><a href="./chapter-08/">顧客満足と本指名</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">09</span><a href="./chapter-09/">今日からやること</a><svg aria-hidden="true"><use href="#right"/></svg></li></ol><p class="empty" id="empty" hidden>該当する章はありません。</p></section></main><nav class="bottom" aria-label="固定ナビゲーション"><div class="nav-inner"><button type="button" id="tocToggle" aria-controls="tocDrawer" aria-expanded="false"><svg aria-hidden="true"><use href="#list"/></svg>目次</button><a href="#top"><svg><use href="#up"/></svg>ページTOP</a><button disabled><svg><use href="#left"/></svg>前の章</button><a href="./introduction/"><svg><use href="#right"/></svg>次の章</a></div></nav><div id="tocLayer" class="toc-layer" hidden><aside id="tocDrawer" class="toc-panel" aria-labelledby="tocHeading"><div class="toc-heading"><h2 id="tocHeading">CONTENTS</h2><button type="button" id="tocClose" class="toc-close" aria-label="目次を閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="toc-items"><li class="chapter linked"><span class="num">00</span><a href="./introduction/">はじめに</a><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter linked"><span class="num">01</span><a href="./chapter-01/">稼ぎの構成・仕事を理解する</a><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">02</span><span>顧客満足とベネフィット</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">03</span><span>数値設定と新人期間</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">04</span><span>基礎行動① 出勤</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">05</span><span>基礎行動② 販売促進</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">06</span><span>基礎行動③ サービス</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">07</span><span>KPI・重要業績評価指標</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">08</span><span>顧客満足と本指名</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-<li class="chapter" aria-disabled="true"><span class="num">09</span><span>今日からやること</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-</ol></aside></div><script>
+<li class="chapter linked"><span class="num">02</span><a href="./chapter-02/">顧客満足とベネフィット</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">03</span><a href="./chapter-03/">数値設定と新人期間</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">04</span><a href="./chapter-04/">基礎行動① 出勤</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">05</span><a href="./chapter-05/">基礎行動② 販売促進</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">06</span><a href="./chapter-06/">基礎行動③ サービス</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">07</span><a href="./chapter-07/">KPI・重要業績評価指標</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">08</span><a href="./chapter-08/">顧客満足と本指名</a><svg aria-hidden="true"><use href="#right"/></svg></li>
+<li class="chapter linked"><span class="num">09</span><a href="./chapter-09/">今日からやること</a><svg aria-hidden="true"><use href="#right"/></svg></li></ol></aside></div><script>
 (()=>{const toggle=document.getElementById('tocToggle'),layer=document.getElementById('tocLayer'),drawer=document.getElementById('tocDrawer'),close=document.getElementById('tocClose'),footer=document.querySelector('.bottom');
 function fit(){document.documentElement.style.setProperty('--toc-footer-height',footer.getBoundingClientRect().height+'px')}
 function setOpen(open){if(open)fit();layer.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){close.focus({preventScroll:true})}else if(drawer.contains(document.activeElement)){toggle.focus({preventScroll:true})}}
