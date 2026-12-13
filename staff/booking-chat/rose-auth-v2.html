@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="build" content="sweet-tune-name-20261209">
+<meta name="robots" content="noindex,nofollow"><meta name="build" content="chat-auth-recovery-20261213">
 <meta http-equiv="Cache-Control" content="no-store"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../interview-sheet-preview/icons/recruit-180.png">
 <link rel="icon" type="image/svg+xml" href="/therapist-profile/staff/assets/favicons/chat.svg?v=20261107">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; connect-src https://vjjnkflbfsjihwzjsjpr.supabase.co; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; connect-src https://vjjnkflbfsjihwzjsjpr.supabase.co; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>CHAT管理｜L GROUP</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#283a50;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
@@ -738,33 +738,90 @@ function makeStoreLabel(storeKey){
  return label;
 }
 const labelTime=iso=>{const d=new Date(iso);return isNaN(+d)?"":d.toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})};
-async function request(url,payload){
+// Reuse one Supabase client and the shared staff session. Never delete the shared
+// login merely because the chat endpoint rejects a request.
+let chatAuthClient=null,refreshInFlight=null,connectedIdentity="",authLocked=false;
+function getChatAuthClient(){
+ if(chatAuthClient)return chatAuthClient;
+ const sdk=window.supabase;
+ if(!sdk?.createClient)throw new Error("認証ライブラリを読み込めません。接続を確認してください。");
+ chatAuthClient=sdk.createClient("https://vjjnkflbfsjihwzjsjpr.supabase.co","sb_publishable_J5WCsft5jMU2_2qVYXKieg_JfSX5Uos",{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage,storageKey:"mattan-recruit-auth"}});
+ return chatAuthClient;
+}
+function authInvalid(message){return Object.assign(new Error(message),{chatAuthInvalid:true})}
+function isInvalidSession(error){return error?.name==="AuthSessionMissingError"||["session_expired","session_not_found","refresh_token_not_found","refresh_token_already_used","bad_jwt","user_not_found"].includes(error?.code)}
+function jwtIdentity(jwt){
+ try{const part=jwt.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");const p=JSON.parse(atob(part.padEnd(Math.ceil(part.length/4)*4,"=")));return p.sub&&p.session_id?p.sub+":"+p.session_id:""}catch{return ""}
+}
+async function refreshChatLogin(){
+ const {data,error}=await getChatAuthClient().auth.getSession();
+ if(error){if(isInvalidSession(error))return "";throw error}
+ return data?.session?.access_token||"";
+}
+function checkChatIdentity(jwt){
+ if(!jwt)throw authInvalid("管理者ログイン情報が見つかりません。");
+ const identity=jwtIdentity(jwt);
+ if(!identity)throw authInvalid("管理者認証情報を確認できません。");
+ if(connectedIdentity&&connectedIdentity!==identity)throw authInvalid("管理者セッションが変更されました。再接続してください。");
+ connectedIdentity=identity;
+ return jwt;
+}
+async function refreshAfter401(rejectedJwt){
+ if(refreshInFlight)return refreshInFlight;
+ const task=(async()=>{
+  const current=checkChatIdentity(await refreshChatLogin());
+  if(current!==rejectedJwt)return current;
+  const {data,error}=await getChatAuthClient().auth.refreshSession();
+  if(error){if(isInvalidSession(error))throw authInvalid("管理者セッションの有効期限が切れています。");throw error}
+  return checkChatIdentity(data?.session?.access_token||"");
+ })();
+ refreshInFlight=task;
+ try{return await task}finally{if(refreshInFlight===task)refreshInFlight=null}
+}
+async function sendChatRequest(url,payload,jwt=""){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
- const headers={"Content-Type":"application/json"};
- if(url===API&&typeof payload?.action==="string"&&payload.action.startsWith("staff_")&&token==="jwt-connected"){
-  const jwt=existingAdminJwt();
-  if(!jwt)throw new Error("スタッフログイン情報が見つかりません。");
-  headers.Authorization="Bearer "+jwt;
+  const headers={"Content-Type":"application/json"};
+  if(jwt)headers.Authorization="Bearer "+jwt;
+  const r=await fetch(url,{method:"POST",headers,cache:"no-store",body:JSON.stringify(payload),signal:controller.signal});
+  let data;
+  try{data=await r.json()}catch(e){if(r.ok)throw e;data={error:"request_failed"}}
+  if(!r.ok||(!data.ok&&url===API)){const e=new Error(data.error||"request_failed");e.status=r.status;throw e}
+  return data;
+ }finally{clearTimeout(timer)}
+}
+async function request(url,payload){
+ if(url!==API||typeof payload?.action!=="string"||!payload.action.startsWith("staff_")||token!=="jwt-connected")return sendChatRequest(url,payload);
+ const jwt=checkChatIdentity(await refreshChatLogin());
+ try{return await sendChatRequest(url,payload,jwt)}
+ catch(e){
+  if(e.status!==401)throw e;
+  // The server rejects unauthorized requests before performing any staff action.
+  // Retry exactly once, with the same payload, only after obtaining a valid session.
+  let renewed;
+  try{renewed=await refreshAfter401(jwt)}catch(error){error.chatAuthRejected=true;throw error}
+  if(token!=="jwt-connected"||authLocked)throw authInvalid("チャット管理の再接続が必要です。");
+  return sendChatRequest(url,payload,renewed);
  }
- const r=await fetch(url,{method:"POST",headers,cache:"no-store",body:JSON.stringify(payload),signal:controller.signal});const data=await r.json();if(!r.ok||(!data.ok&&url===API)){const e=new Error(data.error||"request_failed");e.status=r.status;throw e}return data;}finally{clearTimeout(timer)}
 }
 const stored=()=>{try{return sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||""}catch{return ""}};
-function existingAdminJwt(){try{const raw=localStorage.getItem("mattan-recruit-auth")||sessionStorage.getItem("mattan-recruit-auth");const session=raw?JSON.parse(raw):null;return typeof session?.access_token==="string"?session.access_token:""}catch{return ""}}
-async function refreshChatLogin(){
- const sdk=window.supabase;
- if(!sdk?.createClient)return existingAdminJwt();
- const client=sdk.createClient("https://vjjnkflbfsjihwzjsjpr.supabase.co","sb_publishable_J5WCsft5jMU2_2qVYXKieg_JfSX5Uos",{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage,storageKey:"mattan-recruit-auth"}});
- const {data,error}=await client.auth.getSession();
- if(error||!data?.session?.access_token)return "";
- return data.session.access_token;
-}
 function showError(msg){$("error").textContent=msg;$("error").hidden=false}
 function clearError(){$("error").textContent="";$("error").hidden=true}
-function unauthorized(){localStorage.removeItem("mattan-recruit-auth");sessionStorage.removeItem("mattan-recruit-auth");readAcknowledgements.clear();$("app").hidden=true;token="";threadId="";sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);location.replace("/therapist-profile/staff/management-top/");}
+function showAuthGate(message){
+ if(token||!$("app").hidden)authLocked=true;
+ token="";threadId="";connectedIdentity="";readAcknowledgements.clear();
+ document.querySelectorAll("dialog[open]").forEach(d=>{try{d.close()}catch{}});
+ $("app").hidden=true;$("authLoading").hidden=true;$("gate").hidden=false;
+ $("gateError").textContent=message;
+}
+function unauthorized(){
+ if(token!=="jwt-connected"){try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY)}catch{}}
+ showAuthGate("認証を確認できませんでした。再接続してください。再接続できない場合は、総合管理TOPでログアウトしてから再ログインしてください（毎朝8時の認証更新を含む）。");
+}
 async function call(action,params={}){
+ if(!token||authLocked)throw authInvalid("チャット管理の再接続が必要です。");
  try{return await request(API,{action,staff_token:token,...params})}
- catch(e){if(e.status===401)unauthorized();throw e}
+ catch(e){if(e.status===401||e.chatAuthInvalid||e.chatAuthRejected)unauthorized();throw e}
 }
 function isUnread(t){return !!(t.last_customer_message_at&&(!t.staff_last_read_at||new Date(t.last_customer_message_at)>new Date(t.staff_last_read_at)))}
 function nameOf(t){
@@ -1001,7 +1058,7 @@ async function connectExisting(){
     const available=await request(API,{action:"staff_list",store:$("store").value});
     items=available.threads||[];listInitialized=true;$("gate").hidden=true;$("app").hidden=false;
     drawList();clearError();$("gateError").textContent="";void syncPushIfGranted();return;
-   }catch(error){token="";if(error.status===401){unauthorized();return;}}
+   }catch(error){throw error;}
   }
   const old=stored();
   if(/^[0-9a-f]{64}$/.test(old)){
@@ -1015,7 +1072,7 @@ async function connectExisting(){
     sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY);
    }
   }
-  const jwt=existingAdminJwt();
+  const jwt=await refreshChatLogin();
   if(!jwt)throw new Error("面接管理の管理者ログイン情報が見つかりません。先に管理画面でログインしてください。");
   const res=await fetch(LOGIN,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+jwt},cache:"no-store",body:JSON.stringify({action:"admin_exchange"})});
   const data=await res.json();
@@ -1028,11 +1085,11 @@ async function connectExisting(){
   $("gate").hidden=true;$("app").hidden=false;$("gateError").textContent="";clearError();await loadList();void syncPushIfGranted();
  }catch(err){
   console.warn("チャット管理認証:",String(err.message||err));
-  $("app").hidden=true;
-  location.replace("/therapist-profile/staff/management-top/");
+  if(err.status===401||err.chatAuthInvalid||err.chatAuthRejected)unauthorized();
+  else showAuthGate(String(err.message||err));
  }finally{$("authLoading").hidden=true;connecting=false;$("connect").disabled=false}
 }
-$("connect").addEventListener("click",()=>void connectExisting());
+$("connect").addEventListener("click",()=>{if(authLocked){location.reload();return}void connectExisting()});
 $("reply").addEventListener("submit",async e=>{
  e.preventDefault();if(!threadId||!token||replying)return;
  const body=$("draft").value.trim();if(!body)return;replying=true;$("send").disabled=true;
