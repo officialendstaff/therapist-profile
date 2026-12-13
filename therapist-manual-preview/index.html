@@ -77,6 +77,36 @@ main{width:100%;flex:1;display:flex;flex-direction:column;padding:12px 20px 8px}
  .chapter{min-height:33px;padding:3px 9px}
 }
 
+
+/* TOP only: allocate the visible viewport instead of extending the document. */
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;overscroll-behavior:none;padding:0;display:grid;grid-template-rows:minmax(0,auto) minmax(0,1fr) auto}
+header{min-height:0;padding-top:env(safe-area-inset-top,0px)}
+.title{height:clamp(100px,25vh,204px);height:clamp(85px,25dvh,204px);min-height:0;padding:4px 10px;justify-content:center}
+.title p{font-size:clamp(9px,1.55dvh,11px);margin:0 0 clamp(2px,0.8dvh,10px)}
+.title h1{font-size:clamp(17px,3.65dvh,28px);line-height:1.14}
+.title h1 strong{font-size:1.32em}
+.title .sub{font-size:clamp(10px,1.75dvh,13px);margin:clamp(3px,1dvh,10px) 0 0}
+main{margin:0 auto;min-height:0;width:100%;height:100%;padding:clamp(3px,1.2dvh,10px) 16px clamp(3px,0.8dvh,7px);overflow:hidden}
+#contents{min-height:0;flex:1}
+#contents h2{font-size:clamp(13px,2.4dvh,19px);line-height:1.2;margin:0 0 clamp(3px,0.8dvh,6px)}
+.chapters{min-height:0;flex:1;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));gap:clamp(2px,0.65dvh,6px)}
+.chapter{min-height:0;padding:0 10px;font-size:clamp(12px,min(3.75vw,2.25dvh),15px);line-height:1.2;grid-template-columns:27px minmax(0,1fr) 15px;gap:7px}
+.num{font-size:clamp(13px,2.5dvh,17px)}
+.bottom{position:relative;bottom:auto;left:auto;right:auto;padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px));}
+.nav-inner a,.nav-inner button{min-height:clamp(38px,7dvh,48px);gap:3px}
+@media(max-height:480px){
+ .title{height:clamp(65px,22dvh,100px)}
+ .title p{margin-bottom:2px;font-size:9px}
+ .title h1{font-size:clamp(14px,3.7dvh,18px)}
+ .title .sub{font-size:10px;margin-top:2px}
+ main{padding:3px 12px}
+ .chapter{font-size:12px}
+ .num{font-size:12px}
+ .nav-inner a,.nav-inner button{min-height:32px;gap:2px;font-size:10px}
+ .nav-inner svg{height:16px;width:16px}
+}
+
 </style></head><body id="top"><svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 15h10"/></symbol><symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol></svg><header><div class="title"><p>NEW THERAPIST ONBOARDING MANUAL</p><h1><span>稼ぐための</span><strong>思考と行動</strong></h1><p class="sub">選ばれ続けるセラピストになるために</p></div></header><main><section id="contents"><h2>CONTENTS<small>全9章</small></h2><ol class="chapters" id="chapters">
 <li class="chapter" aria-disabled="true"><span class="num">01</span><span>稼ぎの構成・仕事を理解する</span><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">02</span><span>顧客満足とベネフィット</span><svg aria-hidden="true"><use href="#right"/></svg></li>
