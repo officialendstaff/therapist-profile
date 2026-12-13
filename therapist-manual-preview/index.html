@@ -19,7 +19,7 @@ header::before{content:"";position:absolute;inset:0;pointer-events:none;backgrou
  main{width:100%;flex:1;display:flex;flex-direction:column;padding:0 16px 5px;}
  #contents{flex:1;display:flex;flex-direction:column;}
  #contents h2{flex:none;font-size:14px;line-height:20px;margin:5px 0 0;}
- .chapters{flex:1;display:grid;grid-template-rows:repeat(9,minmax(36px,1fr));}
+ .chapters{flex:1;display:grid;grid-template-rows:repeat(10,minmax(36px,1fr));}
  .chapter{min-height:36px;padding:4px 2px;font-size:clamp(13px,3.85vw,16px);line-height:1.35;grid-template-columns:24px minmax(0,1fr) 16px;gap:5px;}
  .num{font-size:13px;}
  .chapter svg{width:15px;height:15px;}
@@ -27,7 +27,7 @@ header::before{content:"";position:absolute;inset:0;pointer-events:none;backgrou
  .survey b{font-size:14px;}.survey small{font-size:11px;}
 }
 @media(max-width:767px) and (max-height:650px){
- .chapters{grid-template-rows:repeat(9,minmax(32px,1fr))}
+ .chapters{grid-template-rows:repeat(10,minmax(32px,1fr))}
  .chapter{min-height:32px;padding:2px;}
  .title h1{font-size:clamp(21px,6.6vw,27px);}
  .title p{margin-bottom:3px;}
@@ -51,7 +51,7 @@ main{width:100%;flex:1;display:flex;flex-direction:column;padding:12px 20px 8px}
 #contents{flex:1;display:flex;flex-direction:column;min-width:0}
 #contents h2{display:flex;align-items:center;justify-content:space-between;flex:none;font-size:19px;font-weight:600;letter-spacing:.1em;color:#3565AE;line-height:24px;margin:0 0 8px}
 #contents h2 small{font-size:11px;letter-spacing:0;font-weight:400;color:#526F8B}
-.chapters{flex:1;display:grid;grid-template-rows:repeat(9,minmax(42px,1fr));gap:6px}
+.chapters{flex:1;display:grid;grid-template-rows:repeat(10,minmax(42px,1fr));gap:6px}
 .chapter{min-height:42px;border:0;border-radius:5px;background:#F2F6FA;padding:5px 12px;grid-template-columns:30px minmax(0,1fr) 16px;gap:8px;font-size:15px;font-weight:600;line-height:1.3}
 .num{font-size:17px;font-weight:500;color:#416FA3}
 .chapter svg{width:15px;height:15px;color:#6686A6}
@@ -62,7 +62,7 @@ main{width:100%;flex:1;display:flex;flex-direction:column;padding:12px 20px 8px}
  .title .sub{font-size:clamp(11px,3.3vw,13px);margin:8px 0 0}
  main{padding:10px 16px 7px}
  #contents h2{font-size:18px;line-height:22px;margin-bottom:6px}
- .chapters{grid-template-rows:repeat(9,minmax(37px,1fr));gap:5px}
+ .chapters{grid-template-rows:repeat(10,minmax(37px,1fr));gap:5px}
  .chapter{min-height:37px;padding:3px 10px;font-size:clamp(13px,3.75vw,15px);grid-template-columns:27px minmax(0,1fr) 15px;gap:7px}
  .num{font-size:16px}
 }
@@ -73,7 +73,7 @@ main{width:100%;flex:1;display:flex;flex-direction:column;padding:12px 20px 8px}
  .title .sub{margin-top:5px}
  main{padding:6px 12px 5px}
  #contents h2{font-size:16px;line-height:20px;margin-bottom:4px}
- .chapters{grid-template-rows:repeat(9,minmax(33px,1fr));gap:4px}
+ .chapters{grid-template-rows:repeat(10,minmax(33px,1fr));gap:4px}
  .chapter{min-height:33px;padding:3px 9px}
 }
 
@@ -90,7 +90,7 @@ header{min-height:0;padding-top:env(safe-area-inset-top,0px)}
 main{margin:0 auto;min-height:0;width:100%;height:100%;padding:clamp(3px,1.2dvh,10px) 16px clamp(3px,0.8dvh,7px);overflow:hidden}
 #contents{min-height:0;flex:1}
 #contents h2{font-size:clamp(13px,2.4dvh,19px);line-height:1.2;margin:0 0 clamp(3px,0.8dvh,6px)}
-.chapters{min-height:0;flex:1;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));gap:clamp(2px,0.65dvh,6px)}
+.chapters{min-height:0;flex:1;display:grid;grid-template-rows:repeat(10,minmax(0,1fr));gap:clamp(2px,0.65dvh,6px)}
 .chapter{min-height:0;padding:0 10px;font-size:clamp(12px,min(3.75vw,2.25dvh),15px);line-height:1.2;grid-template-columns:27px minmax(0,1fr) 15px;gap:7px}
 .num{font-size:clamp(13px,2.5dvh,17px)}
 .bottom{position:relative;bottom:auto;left:auto;right:auto;padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px));}
@@ -136,7 +136,7 @@ img,video,canvas,iframe{max-width:100%;height:auto}
 @supports(overflow:clip){html,body{overflow-x:clip}}
 html,body{overflow:hidden;overscroll-behavior:none}
 
-</style></head><body id="top"><svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 15h10"/></symbol><symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol></svg><header><div class="title"><p>NEW THERAPIST ONBOARDING MANUAL</p><h1><span>稼ぐための</span><strong>思考と行動</strong></h1><p class="sub">選ばれ続けるセラピストになるために</p></div></header><main><section id="contents"><h2>CONTENTS</h2><ol class="chapters" id="chapters">
+</style></head><body id="top"><svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 15h10"/></symbol><symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol></svg><header><div class="title"><p>NEW THERAPIST ONBOARDING MANUAL</p><h1><span>稼ぐための</span><strong>思考と行動</strong></h1><p class="sub">選ばれ続けるセラピストになるために</p></div></header><main><section id="contents"><h2>CONTENTS</h2><ol class="chapters" id="chapters"><li class="chapter linked"><span class="num">00</span><a href="./introduction/">はじめに</a><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter linked"><span class="num">01</span><a href="./chapter-01/">稼ぎの構成・仕事を理解する</a><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">02</span><span>顧客満足とベネフィット</span><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">03</span><span>数値設定と新人期間</span><svg aria-hidden="true"><use href="#right"/></svg></li>
@@ -146,7 +146,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <li class="chapter" aria-disabled="true"><span class="num">07</span><span>KPI・重要業績評価指標</span><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">08</span><span>顧客満足と本指名</span><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">09</span><span>今日からやること</span><svg aria-hidden="true"><use href="#right"/></svg></li>
-</ol><p class="empty" id="empty" hidden>該当する章はありません。</p></section></main><nav class="bottom" aria-label="固定ナビゲーション"><div class="nav-inner"><button type="button" id="tocToggle" aria-controls="tocDrawer" aria-expanded="false"><svg aria-hidden="true"><use href="#list"/></svg>目次</button><a href="#top"><svg><use href="#up"/></svg>ページTOP</a><button disabled><svg><use href="#left"/></svg>前の章</button><a href="./chapter-01/"><svg><use href="#right"/></svg>次の章</a></div></nav><div id="tocLayer" class="toc-layer" hidden><aside id="tocDrawer" class="toc-panel" aria-labelledby="tocHeading"><div class="toc-heading"><h2 id="tocHeading">CONTENTS</h2><button type="button" id="tocClose" class="toc-close" aria-label="目次を閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="toc-items">
+</ol><p class="empty" id="empty" hidden>該当する章はありません。</p></section></main><nav class="bottom" aria-label="固定ナビゲーション"><div class="nav-inner"><button type="button" id="tocToggle" aria-controls="tocDrawer" aria-expanded="false"><svg aria-hidden="true"><use href="#list"/></svg>目次</button><a href="#top"><svg><use href="#up"/></svg>ページTOP</a><button disabled><svg><use href="#left"/></svg>前の章</button><a href="./introduction/"><svg><use href="#right"/></svg>次の章</a></div></nav><div id="tocLayer" class="toc-layer" hidden><aside id="tocDrawer" class="toc-panel" aria-labelledby="tocHeading"><div class="toc-heading"><h2 id="tocHeading">CONTENTS</h2><button type="button" id="tocClose" class="toc-close" aria-label="目次を閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="toc-items"><li class="chapter linked"><span class="num">00</span><a href="./introduction/">はじめに</a><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter linked"><span class="num">01</span><a href="./chapter-01/">稼ぎの構成・仕事を理解する</a><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">02</span><span>顧客満足とベネフィット</span><svg aria-hidden="true"><use href="#right"/></svg></li>
 <li class="chapter" aria-disabled="true"><span class="num">03</span><span>数値設定と新人期間</span><svg aria-hidden="true"><use href="#right"/></svg></li>
