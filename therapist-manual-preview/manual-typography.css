@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@600;700&display=swap");
 /* Manual typography system — shared by introduction and chapters 01–09. */
 :root{
  --reading-serif:"Noto Serif JP","Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","MS PMincho",serif;
@@ -68,3 +69,9 @@ body>.toc-layer .toc-panel{width:min(84vw,330.12px)}
 
 /* Normal body copy fills the available line; do not balance prose on iOS. */
 body main article .source-text>p:not(.key-statement),body main article .original-diagram>p:not(.point):not(.editorial-center),body main article .original-card p:not(.editorial-center):not(.card-focus),body main article section>p:not(.point):not(.equation):not(.key-statement){text-wrap:wrap;text-wrap-style:auto;white-space:normal;word-break:normal;line-break:strict;overflow-wrap:break-word}
+
+/* Consistent reading metrics across desktop and iOS. */
+:root{--type-body:15.5px;--reading-gutter:20px;--type-heading:22px}
+body>main>article,body>main>article>.source-page,body>main>article>.source-page>.source-text{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+body>main>article .source-text>p:not(.key-statement):not(.source-example),body>main>article section>p:not(.point):not(.equation):not(.key-statement){font-size:var(--type-body);letter-spacing:0;text-wrap:wrap;line-break:normal;word-break:normal;overflow-wrap:break-word}
+@media(max-width:360px){:root{--reading-gutter:16px;--type-body:14px;--type-heading:20px}}
