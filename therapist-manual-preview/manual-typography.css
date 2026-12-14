@@ -21,7 +21,7 @@ body main article section:first-child{margin-top:0;padding-top:0;border-top:0}
 body main article h2,body main article .source-page h2,body main article .original-diagram h2{font-family:var(--reading-serif);font-size:var(--type-heading);font-weight:700;letter-spacing:.035em;line-height:1.55;text-align:left;text-wrap:balance;margin:0 0 27px;color:#294E78}
 body main article h2::after{content:"";display:block;width:38px;height:3px;background:var(--blue);margin:15px 0 0}
 body main article h3,body main article .original-diagram>h3{font-family:var(--reading-serif);font-size:var(--type-subheading);font-weight:700;line-height:1.55;letter-spacing:.025em;text-wrap:balance;color:#294E78}
-body main article p,body main article .source-text>p,body main article .original-diagram>p:not(.point){font-family:var(--reading-sans);font-size:var(--type-body);line-height:2.05;letter-spacing:.025em;word-break:normal;line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+body main article p,body main article .source-text>p,body main article .original-diagram>p:not(.point){font-family:var(--reading-sans);font-size:var(--type-body);line-height:2.05;letter-spacing:.025em;word-break:normal;line-break:strict;overflow-wrap:break-word;text-wrap:wrap}
 body main article section>p:not(.point):not(.equation),body main article .source-text>p{margin-bottom:23px}
 body main article strong,body main article b{font-weight:700}
 body main article .source-text strong:not(.focus-line):not(.question-line){font-weight:700}
@@ -32,7 +32,7 @@ body main article .point,body main article .original-diagram>.point:not(.editori
 body main article .equation,body main article .editorial-center,body main article .original-diagram>.editorial-equation{font-family:var(--reading-serif);font-size:var(--type-key);font-weight:700;color:var(--reading-blue);text-align:center;line-height:1.65;text-wrap:balance;margin:28px 0}
 body main article .equation{background:transparent;border-radius:0;border-block:1px solid #DCE6EF;padding:18px 0}
 body main article .original-card h3,body main article .lesson-unit h3,body main article .lesson-col h3,body main article .lesson-boxes h3{font-family:var(--reading-serif);font-size:var(--type-minor);font-weight:700;line-height:1.65;letter-spacing:.015em}
-body main article .original-card p,body main article .lesson-col p,body main article .lesson-boxes p{font-family:var(--reading-sans);font-size:var(--type-diagram);line-height:1.85;letter-spacing:.02em;text-wrap:pretty;overflow-wrap:break-word}
+body main article .original-card p,body main article .lesson-col p,body main article .lesson-boxes p{font-family:var(--reading-sans);font-size:var(--type-diagram);line-height:1.85;letter-spacing:.02em;text-wrap:wrap;overflow-wrap:break-word}
 body main article figcaption{font-size:var(--type-caption);font-family:var(--reading-sans);line-height:1.75;color:#64768A;font-weight:500}
 body main article .source-text .editorial-key,body main article .source-text .editorial-finale{font-size:var(--type-key)}
 body main article .source-text .editorial-question-two-lines{font-size:var(--type-key)}
@@ -65,3 +65,6 @@ body>.bottom{left:0;right:0;width:100%;max-width:var(--manual-page-width);margin
 body>.toc-layer{left:0;right:0;width:100%;max-width:var(--manual-page-width);margin-inline:auto}
 body>.toc-layer .toc-panel{width:min(84vw,330.12px)}
 @media(min-width:394px){html body{box-shadow:0 0 22px rgba(34,58,84,.09)}}
+
+/* Normal body copy fills the available line; do not balance prose on iOS. */
+body main article .source-text>p:not(.key-statement),body main article .original-diagram>p:not(.point):not(.editorial-center),body main article .original-card p:not(.editorial-center):not(.card-focus),body main article section>p:not(.point):not(.equation):not(.key-statement){text-wrap:wrap;text-wrap-style:auto;white-space:normal;word-break:normal;line-break:strict;overflow-wrap:break-word}
