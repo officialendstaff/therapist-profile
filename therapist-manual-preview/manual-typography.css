@@ -3,11 +3,11 @@
  --reading-serif:"Noto Serif JP","Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","MS PMincho",serif;
  --reading-sans:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
  --reading-ink:#303945;--reading-blue:#28558D;--reading-red:#A83E42;
- --type-title:clamp(30px,8vw,42px);--type-heading:clamp(22px,6vw,30px);
- --type-subheading:clamp(19px,5.3vw,24px);--type-minor:clamp(16px,4.5vw,20px);
- --type-body:clamp(15px,4.15vw,17px);--type-key:clamp(21px,5.8vw,29px);
- --type-caption:12px;--type-diagram:clamp(14px,3.95vw,16px);
- --reading-gutter:clamp(20px,5.8vw,36px);
+ --type-title:clamp(30px,min(8vw,31.44px),42px);--type-heading:clamp(22px,min(6vw,23.58px),30px);
+ --type-subheading:clamp(19px,min(5.3vw,20.829px),24px);--type-minor:clamp(16px,min(4.5vw,17.685px),20px);
+ --type-body:clamp(15px,min(4.15vw,16.3095px),17px);--type-key:clamp(21px,min(5.8vw,22.794px),29px);
+ --type-caption:12px;--type-diagram:clamp(14px,min(3.95vw,15.5235px),16px);
+ --reading-gutter:clamp(20px,min(5.8vw,22.794px),36px);
 }
 body>header{padding:calc(24px + env(safe-area-inset-top,0px)) 0 25px}
 body>header .header-inner{width:min(100%,740px);padding:0 var(--reading-gutter)}
@@ -54,5 +54,14 @@ body main article .original-diagram .reading-grid>.original-card h3{font-size:va
 body main article .original-diagram .reading-grid>.original-card p{font-size:var(--type-body)}
 body main article .original-diagram .reading-flow .original-card h3{font-size:var(--type-subheading)}
 body main article .original-diagram .reading-flow .original-card p{font-size:var(--type-body);line-height:1.9}
-@media(min-width:600px){body main article .original-diagram .reading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){:root{--reading-gutter:16px}}
+
+/* Phone-reference canvas: 393 CSS pixels. Desktop never widens the reading page. */
+:root{--manual-page-width:393px;color-scheme:light;background:#E8EDF3}
+html{width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html body{width:100%;max-width:var(--manual-page-width);margin:0 auto;min-height:100vh;background:#fff}
+body>main,body>header .header-inner{width:100%;max-width:var(--manual-page-width)}
+body>.bottom{left:0;right:0;width:100%;max-width:var(--manual-page-width);margin-inline:auto}
+body>.toc-layer{left:0;right:0;width:100%;max-width:var(--manual-page-width);margin-inline:auto}
+body>.toc-layer .toc-panel{width:min(84vw,330.12px)}
+@media(min-width:394px){html body{box-shadow:0 0 22px rgba(34,58,84,.09)}}
