@@ -42,7 +42,7 @@ body main article .original-diagram .reading-problem>h3{font-size:var(--type-sub
 body main article .original-diagram .reading-problem>p,body main article .original-diagram .negative>p{font-size:var(--type-body);line-height:2.05;margin:0 0 16px}
 body main article .original-diagram .reading-list{display:block;margin:12px 0 16px;padding-left:14px;border-left:2px solid #B7C9DA;font-weight:700}
 body main article .original-diagram .reading-list>span{display:block}
-body main article .original-diagram .reading-problem .editorial-center,body main article .original-diagram>.editorial-center{font-family:var(--reading-serif);font-size:var(--type-key);text-align:center;line-height:1.65;margin:25px 0;color:var(--reading-blue);font-weight:700;background:none;border:0;padding:0}
+body main article .original-diagram .reading-problem .editorial-center,body main article .original-diagram>.point.editorial-center{font-family:var(--reading-serif);font-size:var(--type-key);text-align:center;line-height:1.65;margin:25px 0;color:var(--reading-blue);font-weight:700;background:none;border:0;padding:0}
 body main article .original-diagram .editorial-center>span{display:block;font-size:var(--type-body);font-weight:500;color:var(--reading-ink)}
 body main article .original-diagram .editorial-center>strong{display:block;font-size:inherit}
 body main article .original-diagram .reading-action{display:block;padding:9px 0;margin:0 0 6px;border-bottom:1px solid #E5EDF4}
