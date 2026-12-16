@@ -170,10 +170,11 @@ image('heroImage',cfg.images.hero,'HERO','portrait');
 if(heroImg.complete&&heroImg.naturalWidth>0)finishHero();document.querySelector('.hero').style.setProperty('--hero-backdrop',cfg.images.hero?'url('+JSON.stringify(cfg.images.hero)+')':'none');image('personalImage',cfg.images.personal,'PERSONAL');image('profileImage',cfg.images.profile,'PROFILE','portrait');image('calendarImage',cfg.images.calendar,'CALENDAR');
 $('photoGallery').innerHTML=(cfg.photos.length?cfg.photos:Array(6).fill('')).map((url,i)=>`<img src="${esc(url||demoImage('PHOTO '+(i+1),'portrait'))}" alt="Photo ${i+1}">`).join('');
 $('profileRows').innerHTML=cfg.profileRows.slice(0,3).map(x=>`<label>${esc(x.label)}</label><strong>${esc(x.value)}</strong>`).join('');
-const today=new Date(),todayKey=dayKey(today),todayShift=cfg.shifts[todayKey],sold=cfg.soldout[todayKey];image('todayImage',sold?cfg.images.soldout:todayShift?cfg.images.working:cfg.images.off,sold?'完売':todayShift?'出勤':'お休み');$('todayText').textContent=sold?'完売':todayShift||'本日はお休みです';
+function shiftDisplayDate(now){const previous=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);const match=String(cfg.shifts[dayKey(previous)]||'').match(/^\d{2}:\d{2}\s*[-–〜~]\s*(\d{2}):(\d{2})$/);if(match){const end=Number(match[1])*60+Number(match[2]);const elapsed=now.getHours()*60+now.getMinutes();if(end>1440&&end<=1680&&elapsed<end-1440)return previous}return now}
+const today=shiftDisplayDate(new Date()),todayKey=dayKey(today),todayShift=cfg.shifts[todayKey],sold=cfg.soldout[todayKey];image('todayImage',sold?cfg.images.soldout:todayShift?cfg.images.working:cfg.images.off,sold?'完売':todayShift?'出勤':'お休み');$('todayText').textContent=sold?'完売':todayShift||'本日はお休みです';
 for(let i=1;i<=7;i++){let d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i),key=dayKey(d);$('scheduleRows').insertAdjacentHTML('beforeend',`<div class="r"><span>${esc(d.toLocaleDateString('ja-JP',{month:'short',day:'numeric',weekday:'short'}))}</span><b>${cfg.shifts[key]&&cfg.soldout[key]?'完売':esc(cfg.shifts[key]||'お休み')}</b></div>`)}
 window.addEventListener('storage',event=>{if(event.key===KEY)location.reload()});
-let renderedShiftDay=dayKey(new Date());setInterval(()=>{if(dayKey(new Date())!==renderedShiftDay)location.reload()},60000);
+let renderedShiftDay=todayKey;setInterval(()=>{if(dayKey(shiftDisplayDate(new Date()))!==renderedShiftDay)location.reload()},60000);
 function travelGroups(areas){
  const groups=new Map();
  areas.forEach((a,i)=>{const p=Number(a.price||0);if(!groups.has(p))groups.set(p,[]);groups.get(p).push({area:a,index:i})});
