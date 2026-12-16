@@ -49,3 +49,17 @@ async function yuoriSaveOwner(client,config){
   }
   yuoriLoadedRevision=data[0].updated_at;
 }
+
+async function yuoriSaveShifts(client,config){
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError||!user)throw new Error('管理者ログインが必要です');
+  if(!yuoriLoadedRevision)throw new Error('保存前に管理データを再読み込みしてください');
+  const payload={p_revision:yuoriLoadedRevision,p_shifts:config.shifts||{},p_templates:config.templates||[],p_soldout:config.soldout||{}};
+  const {data,error}=await client.rpc('save_yun_shift_settings',payload);
+  if(error)throw new Error(error.message);
+  if(!data?.updated_at)throw new Error('保存結果の確認に失敗しました');
+  yuoriLoadedRevision=data.updated_at;
+  for(const key of ['shifts','templates','soldout']){
+    if(JSON.stringify(reiCanonical(data[key]))!==JSON.stringify(reiCanonical(payload['p_'+key])))throw new Error('保存後のシフト検証で差異が見つかりました');
+  }
+}
