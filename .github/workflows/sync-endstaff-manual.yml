@@ -1,0 +1,39 @@
+name: Sync endstaff manual
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'therapist-manual-preview/**'
+      - '.github/workflows/sync-endstaff-manual.yml'
+permissions:
+  contents: read
+concurrency:
+  group: endstaff-manual-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: officialendstaff/endstaff-manual
+          ref: main
+          token: ${{ secrets.MANUAL_SYNC_TOKEN }}
+          path: publish-target
+      - name: Copy manual files
+        run: |
+          test -f therapist-manual-preview/index.html
+          rsync -a --exclude='.git' therapist-manual-preview/ publish-target/
+          printf '%s\n' 'manual.official-endstaff.com' > publish-target/CNAME
+          touch publish-target/.nojekyll
+          cd publish-target
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Sync manual from source repository'
+          git push origin main
