@@ -3,7 +3,7 @@
 "use strict";
 if(window.__LG_SWEETEST_TUNE_CHAT_WIDGET_RUNNING__)return;
 const script=document.currentScript;
-const allowedHosts=new Set(["officialendstaff.github.io"]);
+const allowedHosts=new Set(["officialendstaff.github.io","sweettune-osaka.com"]);
 if(!allowedHosts.has(location.hostname))return;
 const preview=location.hostname==="officialendstaff.github.io"&&script?.dataset.preview==="1";
 const base="https://officialendstaff.github.io/therapist-profile/chat/";
