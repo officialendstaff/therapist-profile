@@ -1236,7 +1236,7 @@ async function templateMutate(payload){
 }
 $("editTemplates").addEventListener("click",()=>void templateOpen("edit"));
 $("pickTemplate").addEventListener("click",()=>void templateOpen("pick"));
-const rosePresentReply="プレゼント企画へのご応募ありがとうございます。\n\n下記URLより参加方法をご確認ください。\n\n▼ プレゼント企画へ参加\nhttps://present.official-endstaff.com/\n\n対象アカウントのフォロー・対象ポストのいいね・リポストが完了しましたら、こちらのチャットへご連絡ください。";
+const rosePresentReply="プレゼント企画へのご応募ありがとうございます🎁\n\n下記URLより参加方法をご確認ください。\n\n▼ プレゼント企画\nhttps://present.official-endstaff.com/\n\nいいね・リポスト完了後、「参加完了」とリプライしていただけると、確認がスムーズになります！\n\n※リプライは任意です。";
 $("pickRosePresent").addEventListener("click",()=>{
  if(!threadId||threadOpening||replying||$("reply").hidden||$("pickRosePresent").hidden)return;
  const d=$("draft");
