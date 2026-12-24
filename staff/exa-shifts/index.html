@@ -942,6 +942,42 @@ function decemberDummyPattern(id){
  const weekdays=[...rule.days].sort((a,b)=>(a+6)%7-(b+6)%7).map(d=>weekdayNames[d]).join("・");
  return {weekdays,start:exaFourDigit(rule.start),end:exaFourDigit(rule.end)};
 }
+// January 2027 staff-only EXA input reference. Never persisted or included in performance records.
+const JAN_2027_WEEK=[[41,66,89,111,143,173,174],[42,75,142,167,196],[41,75,129,143,189],[66,173,189,192,142,176],[42,89,111,176,41,66],[129,167,174,196,75,142,143],[41,42,75,111,142,173,192,143,167]];
+const JAN_2027_HOURS={"41":[720,1260],"42":[840,1380],"66":[600,1200],"75":[600,960],"89":[960,1500],"111":[630,1140],"129":[780,1320],"142":[1020,1560],"143":[1080,1620],"167":[660,1140],"173":[690,1200],"174":[840,1380],"176":[1140,1680],"189":[1080,1620],"192":[1080,1620],"196":[1200,1680]};
+const JAN_2027_EXCLUDED=new Set([65,91,98,121,130,136,138,158]);
+const JAN_2027_MAX=18;
+function januaryDummyPattern(id){
+ const days=JAN_2027_WEEK.flatMap((ids,k)=>ids.includes(id)?[k]:[]);
+ const hours=JAN_2027_HOURS[id];
+ return {weekdays:days.map(k=>weekdayNames[(k+1)%7]).join("・")||"—",
+  start:days.length&&hours?exaFourDigit(hours[0]):null,end:days.length&&hours?exaFourDigit(hours[1]):null};
+}
+function januaryDummyPlan(date,storedRows,staffMap,absence){
+ if(!date.startsWith("2027-01-")||date==="2027-01-01")return [];
+ const order=JAN_2027_WEEK[(new Date(date+"T00:00:00Z").getUTCDay()+6)%7]||[];
+ const occupied=new Set(storedRows.map(r=>r.exa_id));
+ const recorded=storedRows.filter(r=>!r.is_pre_off&&staffMap.has(r.exa_id)&&staffMap.get(r.exa_id).operating_category!=="not_used"&&!absence.has(r.exa_id+"|"+date));
+ const actualDummy=recorded.filter(r=>r.is_dummy_shift||isDummy(staffMap.get(r.exa_id))).length;
+ const n=Math.max(0,Math.min(order.length-actualDummy,JAN_2027_MAX-recorded.length));
+ const available=order.filter(id=>!JAN_2027_EXCLUDED.has(id)&&!occupied.has(id)&&!absence.has(id+"|"+date)&&staffMap.get(id)?.operating_category==="dummy_use"&&JAN_2027_HOURS[id]);
+ const planned=[];
+ const windows=[[600,840],[840,1080],[1080,1320],[1320,1680]];
+ const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+ while(planned.length<n&&available.length){
+  const combined=[...recorded,...planned];
+  const coverage=windows.map(([start,end])=>combined.reduce((sum,r)=>sum+overlap(r.start_minutes,r.end_minutes,start,end)/(end-start),0));
+  let best=-Infinity,winner=0;
+  for(let i=0;i<available.length;i++){
+   const [start,end]=JAN_2027_HOURS[available[i]];
+   const score=windows.reduce((sum,[a,b],k)=>{const gap=Math.max(0,3-coverage[k]);return sum+Math.min(gap,overlap(start,end,a,b)/(b-a))*(k===3?1.15:1)},0)-i*0.00001;
+   if(score>best){best=score;winner=i;}
+  }
+  const id=available.splice(winner,1)[0],[start,end]=JAN_2027_HOURS[id];
+  planned.push({exa_id:id,work_date:date,start_minutes:start,end_minutes:end,is_dummy_shift:true,is_pre_off:false,january_plan:true});
+ }
+ return planned;
+}
 let staffView="real";
 function renderMonthly(){
 const existing=staffById(), byId=new Map();
@@ -950,10 +986,20 @@ const real=therapists.filter(t=>t.operating_category!=="not_used"&&t.operating_c
 const dummy=therapists.filter(t=>t.operating_category==="dummy_use"||t.operating_category==="not_used").sort((a,b)=>a.exa_id-b.exa_id);
 const per=new Map(performances.map(p=>[p.exa_id+"|"+p.work_date,p.customer_count]));
 const absence=new Set(performances.filter(p=>p.attendance_status==="absent").map(p=>p.exa_id+"|"+p.work_date));
+ const januaryPlans=new Map();
+ if(month==="2027-01")for(let n=1;n<=daysIn();n++){
+  const date=dayStr(n),planned=januaryDummyPlan(date,shifts.filter(r=>r.work_date===date),existing,absence);
+  januaryPlans.set(date,planned);
+  for(const row of planned){
+   if(!byId.has(row.exa_id))byId.set(row.exa_id,new Map());
+   if(!byId.get(row.exa_id).has(date))byId.get(row.exa_id).set(date,row);
+  }
+ }
 const dayCounts=new Map();
 for(let n=1;n<=daysIn();n++){
  const date=dayStr(n);
  const r=shifts.filter(x=>x.work_date===date);
+  if(month==="2027-01")r.push(...(januaryPlans.get(date)||[]));
  const active=r.filter(x=>rosterIds.has(x.exa_id)&&existing.get(x.exa_id)?.operating_category!=="not_used"&&!x.is_dummy_shift&&!isDummy(existing.get(x.exa_id)||{})&&!x.is_pre_off&&!absence.has(x.exa_id+"|"+date)).length;
  const dummyTotal=r.filter(x=>rosterIds.has(x.exa_id)&&existing.get(x.exa_id)?.operating_category!=="not_used"&&(x.is_dummy_shift||isDummy(existing.get(x.exa_id)||{}))&&!x.is_pre_off&&!absence.has(x.exa_id+"|"+date)).length;
  dayCounts.set(date,{real:active,dummy:dummyTotal,all:active+dummyTotal});
@@ -974,7 +1020,7 @@ for(let n=1;n<=daysIn();n++){
  const plannedDummyIds=isDecemberPlan?dummy.filter(t=>decemberDummyPlan(t.exa_id,d)).map(t=>t.exa_id):[];
  const visibleDummyCount=isDecemberPlan?new Set([...savedDummyIds,...plannedDummyIds]).size:saved.dummy;
  const shownCount=staffView==="real"?saved.real:staffView==="dummy"?visibleDummyCount:saved.real+visibleDummyCount;
- html+='<th class="day-total '+kind+(d===today()?" today-marker":"")+'">'+shownCount+'人</th>';
+ html+='<th class="day-total '+kind+(d===today()?" today-marker":"")+'" title="'+(month==="2027-01"&&staffView!=="real"?"登録済み＋1月入力参考案":"その日の出勤人数")+'">'+shownCount+'人</th>';
 }
 html+='</tr></thead><tbody>';
 for(const [label,list,group] of [["在籍",real,"real"],["退店",dummy,"dummy"]]){if(staffView!=="all"&&staffView!==group)continue;
@@ -1013,10 +1059,10 @@ const scoreTitle=evaluation===null?(effectiveCount>0?"回答"+effectiveCount+"�
 
 html+='<tr class="'+(outside?'outside-roster':'')+'"><td class="staff-name '+categoryClass+'"><button type="button" class="name-editor" data-staff-id="'+t.exa_id+'" title="出勤管理区分を変更">'+safe(stageName)+'</button><span class="staff-exa-id" title="EXA管理ID">ID '+t.exa_id+'</span>'+(kana?'<span class="reading">'+safe(kana)+'</span>':'')+((group==="dummy"&&staffView==="dummy"&&evaluation!==null)?'<span class="historical-score-inline '+(provisional?'provisional':'')+'" title="'+safe(scoreTitle)+'">評価 '+safe(scoreText)+' <small>('+effectiveCount+'件)</small></span>':'')+'</td>';
 if(staffView==="dummy"){
- const reference=isDecemberPlan?decemberDummyPattern(t.exa_id):null;
+ const reference=month==="2027-01"?januaryDummyPattern(t.exa_id):isDecemberPlan?decemberDummyPattern(t.exa_id):null;
  const pattern=reference||dummyPattern(t.exa_id);
  const timeButton=(v,label)=>v?'<button type="button" class="copy-exa" data-copy-exa="'+v+'" title="'+label+' '+v+' をコピー">'+v+'</button>':'—';
- html+='<td class="stat-cell weekday-cell" title="'+(reference?"12月EXA入力参考曜日（未登録）":"保存済みシフトから抽出した曜日")+'">'+safe(pattern.weekdays)+'</td>';
+ html+='<td class="stat-cell weekday-cell" title="'+(month==="2027-01"?"1月EXA入力参考の基本曜日（未登録）":reference?"12月EXA入力参考曜日（未登録）":"保存済みシフトから抽出した曜日")+'">'+safe(pattern.weekdays)+'</td>';
  html+='<td class="stat-cell">'+timeButton(pattern.start,"出勤")+'</td>';
  html+='<td class="stat-cell">'+timeButton(pattern.end,"退勤")+'</td>';
 }else{
@@ -1028,7 +1074,8 @@ const cellClasses=[group==="dummy"?"dummy":"",day===today()?"today":"",dayType(d
  lastKnownDate===day?"last-scheduled":"",r?.is_pre_off?"pre-off":"",outside?"outside-cell":""].filter(Boolean).join(" ");
 html+='<td class="'+cellClasses+'">';
 if(r?.is_pre_off)html+="<strong class='pre-off-label'>事前</strong>";
-else if(planned){
+else if(r?.january_plan)html+='<span title="1月ダミー入力参考案・EXA未登録">'+safe(range(r))+'</span>';
+ else if(planned){
  // Show December draft hours exactly as November hours; keep draft/EXA distinction in data only.
  html+=safe(range(r||{start_minutes:planned.start,end_minutes:planned.end}));
 }
@@ -1397,12 +1444,13 @@ $("countConfirm").onclick=async()=>{
 };
 function renderDay(){
  if(!selected.startsWith(month))selected=month+"-01";
- const map=staffById(),day=shifts.filter(r=>r.work_date===selected&&!r.is_pre_off&&rosterIds.has(r.exa_id)&&map.get(r.exa_id)?.operating_category!=="not_used");
+ const map=staffById(),dayAbsence=new Set(performances.filter(p=>p.attendance_status==="absent").map(p=>p.exa_id+"|"+p.work_date)),day=shifts.filter(r=>r.work_date===selected&&!r.is_pre_off&&rosterIds.has(r.exa_id)&&map.get(r.exa_id)?.operating_category!=="not_used"&&(month!=="2027-01"||!dayAbsence.has(r.exa_id+"|"+selected)));
+ if(month==="2027-01")day.push(...januaryDummyPlan(selected,shifts.filter(r=>r.work_date===selected),map,dayAbsence));
  const byStartThenEnd=(a,b)=>a.start_minutes-b.start_minutes||a.end_minutes-b.end_minutes||a.exa_id-b.exa_id;
  const real=day.filter(r=>!isDummy(map.get(r.exa_id)||{})&&!r.is_dummy_shift).sort(byStartThenEnd);
  const dummy=day.filter(r=>isDummy(map.get(r.exa_id)||{})||r.is_dummy_shift).sort(byStartThenEnd);
  $("dayTitle").textContent=selected+"｜日別タイムチャート";
- $("dayHeadcount").textContent="合計 "+(real.length+dummy.length)+"名（実働 "+real.length+"名・ダミー "+dummy.length+"名）";
+ $("dayHeadcount").textContent="合計 "+(real.length+dummy.length)+"名（実働 "+real.length+"名・ダミー "+dummy.length+"名）"+(month==="2027-01"?"｜うち入力参考案 "+day.filter(r=>r.january_plan).length+"名":"");
  const slots=Array.from({length:18},(_,i)=>600+i*60);
  let html='<div class="chart-scroll"><table class="timeline"><thead><tr><th>セラピスト</th>'+slots.map(x=>"<th>"+minutes(x)+"</th>").join("")+"</tr></thead><tbody>";
  const activeAt=(r,s)=>r.start_minutes<s+60&&r.end_minutes>s;
@@ -1416,7 +1464,7 @@ function renderDay(){
   for(const r of rows){
    const t=map.get(r.exa_id);
    const name=String(t?.stage_name||"ID "+r.exa_id).replace(/-([^-]+)-$/,"");
-   html+='<tr><td class="timeline-name">'+safe(name)+'<small>'+safe(range(r))+'</small></td>';
+   html+='<tr><td class="timeline-name">'+safe(name)+'<small>'+safe(range(r))+(r.january_plan?'（参考）':'')+'</small></td>';
    for(const slot of slots){
     const working=activeAt(r,slot);
     html+='<td class="'+(working?(kind==="ダミー"?"dummy-on":"on"):"off")+'">'+(working?"●":"")+"</td>";
