@@ -1012,7 +1012,15 @@ const COLOR_THEME={
 };
 function applyTheme(el,theme){if(!theme)return;el.style.setProperty('background',theme.bg,'important');el.style.setProperty('color',theme.fg,'important');el.style.setProperty('border-color',theme.border,'important')}
 function applyShopTheme(el,shop){const name=String(shop||'').trim();const normalized={'LUXY':'LUXY OSAKA','GrandLuxe':'Grand Luxe','グランドリュクス':'Grand Luxe','アンスク':'Un Secret','BUSTY':'BUSTY OSAKA'}[name]||name;applyTheme(el,COLOR_THEME.shops[normalized]);if(el&&el.classList.contains('shop-label')){el.style.setProperty('font-weight','700','important');el.style.setProperty('padding','3px 7px','important');el.style.setProperty('border-width','1px','important')}}
-function applyStaffTheme(el,staff){const key=COLOR_THEME.staff[staff];if(key)applyTheme(el,COLOR_THEME.shops[key])}
+function applyStaffTheme(el,staff){
+ const theme=COLOR_THEME.shops[COLOR_THEME.staff[staff]];
+ if(staff!=='お祭り'||!theme)return applyTheme(el,theme);
+ applyTheme(el,{
+  bg:'var(--festival-staff-bg,'+theme.bg+')',
+  fg:'var(--festival-staff-fg,'+theme.fg+')',
+  border:'var(--festival-staff-border,'+theme.border+')'
+ });
+}
 let registrationSelectionSync=null;const now=new Date();now.setHours(0,0,0,0);let monthView=new Date(now.getFullYear(),now.getMonth(),1),selected=new Date(now),chosen=null;
 const commonPages=['LINE通知','明日以降','日程調整','面接済み','採用','不採用','未処理','不届き者','来世期待'];let currentPage='今日の予定',pageNumber=1;const applicantData=Object.fromEntries(commonPages.map(k=>[k,[]]));const testState=new Map();const testExamples=[{name:'あき',shop:'薔薇と紳士',date:'2026-10-27 15:00',staff:'村上',history:[{type:'日程変更',scheduledAt:'2026-10-26 15:00'},{type:'キャンセル',scheduledAt:'2026-10-24 19:00'}]},{name:'noa',shop:'Grand Luxe',date:'2026-10-27 16:00',staff:'オオタ',history:[]},{name:'170♥',shop:'薔薇と紳士',date:'2026-10-27 17:30',staff:'社長',history:[{type:'無断トビ',scheduledAt:'2026-10-20 14:30'}]},{name:'テスト応募者',shop:'Un Secret',date:'2026-10-27 19:00',staff:'社長',history:[{type:'日程変更',scheduledAt:'2026-10-26 19:00'},{type:'無断トビ',scheduledAt:'2026-10-21 18:00'}]}];
 /* Read-only LINE inbox adapter. Do not replace the eight test cards until migration is approved. */
@@ -3646,6 +3654,9 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
   --line:#e6e5e2;
   --secondary:#6e7074;
   --action:#222326;
+  --festival-staff-bg:#FFF9C4;
+  --festival-staff-fg:#70600F;
+  --festival-staff-border:#E5D775;
   --gutter:clamp(16px,2vw,36px);
   & body {background:#fff;color:var(--ink)}
   & body>.header {
