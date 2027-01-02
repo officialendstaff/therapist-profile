@@ -991,6 +991,23 @@ html.metrics-standalone body.interview-admin-locked>.main{visibility:visible!imp
 #storeMetricsHeader>.sales-header-kpis>.sales-pay-dual>b.sales-kpi-value>span.sales-kpi-avg,
 #storeMetricsHeader>.sales-header-kpis>.sales-pay-dual>b.sales-kpi-value>span.sales-kpi-total{font-size:14px!important}
 #storeMetricsHeader>.sales-header-kpis>.sales-pay-dual>b.sales-kpi-value>span.sales-kpi-slash{font-size:13px!important;margin:0 4px!important}
+</style>
+<!-- Avoid painting the legacy desktop layout while the scripts below load. -->
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (window.self === window.top && params.get('personalMobile') !== '1' && params.get('standaloneMetrics') !== '1') {
+    document.documentElement.classList.add('interview-starting');
+  }
+})();
+</script>
+<style>
+@media screen and (min-width:901px) {
+  html.interview-starting, html.editorial-split {background:#fff}
+  html.interview-starting body, html.editorial-split body.interview-admin-locked {
+    opacity:0;visibility:hidden;pointer-events:none
+  }
+}
 </style></head><body>
 <header class="header"><button class="brand" id="home"><img id="homeAvatar" src="./icons/recruit-180.png" alt="" onerror="this.style.display='none'"><span id="homeLabel">TOP</span></button><div class="header-actions"><button id="manualInterviewOpen" type="button">面接登録</button><button id="sound">通知設定</button></div></header>
 <section class="calendar" aria-label="月間カレンダー"><div class="cal-head"><button id="prev" aria-label="前月">◀</button><span id="month"></span><button id="next" aria-label="翌月">▶</button></div><div class="week"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div><div class="days" id="days"></div></section>
@@ -3826,4 +3843,5 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
  }
 }
 </style>
+<script>document.documentElement.classList.remove('interview-starting');</script>
 </body></html>
