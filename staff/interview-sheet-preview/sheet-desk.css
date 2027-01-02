@@ -1,0 +1,61 @@
+/* PC only. The sheet iframe opts in via .desk-detail. */
+#nav .desk-sub {display:grid;gap:1px}
+#nav .desk-sub button {
+ display:flex!important;justify-content:space-between;align-items:center;text-align:left;
+ padding:6px 18px 6px 39px!important;background:white!important;color:#202123!important;
+ min-width:0;height:auto!important;min-height:30px;border:0!important;font-weight:500;line-height:1.55;
+ font-size:12px!important;gap:6px
+}
+#nav .desk-sub button span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav .desk-sub button small {font-size:11px;color:#9f4b42}
+#nav .desk-sub button:is(:hover,.chosen){background:#f5f5f3!important}
+#nav [data-page="Interview Sheet"][hidden]+.desk-sub {display:none}
+.main .main-panel.sheet-mode>.sheet-preview-host.with-desk {
+ display:grid!important;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+ padding:0 clamp(16px,2vw,38px);color:#202123;font-size:13px
+}
+.main .main-panel.sheet-mode>.with-desk:not(.show-detail) iframe,
+.with-desk.show-detail .desk-list {display:none!important}
+.with-desk :is(.desk-bar,.desk-buttons) {display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}
+.with-desk .desk-bar {padding:15px 0;border-bottom:1px solid #e6e5e2}
+.with-desk .desk-bar strong {font-size:17px;overflow-wrap:anywhere;margin-right:5px}
+.with-desk small {color:#6e7074;font-size:12px;font-variant-numeric:tabular-nums}
+.with-desk :is(input,select,button) {
+ border:1px solid #dededb!important;border-radius:3px!important;background:white!important;
+ color:#202123!important;padding:7px 11px!important;font:inherit!important;min-height:34px;box-shadow:none!important;
+ max-width:100%;min-width:0
+}
+.with-desk button:hover {background:#f4f4f2!important}
+.with-desk button.dark {background:#222326!important;color:white!important;border-color:#222326!important}
+.with-desk button:disabled {opacity:.4;cursor:default}
+.with-desk .desk-bar input {margin-left:auto;width:155px}
+.with-desk .desk-bar input[type=search]{width:220px}
+.with-desk .desk-bar input[type=date]{width:145px}
+.with-desk .desk-bar input[type=date]+select{flex:1 1 205px;max-width:470px}
+.with-desk .desk-list {overflow:auto;padding-bottom:25px}
+.with-desk .desk-row {
+ display:grid;grid-template-columns:1fr 1fr 1fr 2fr auto;align-items:center;gap:13px;
+ padding:15px 0;border-bottom:1px solid #e6e5e2;overflow-wrap:anywhere
+}
+.with-desk .desk-row.labels {font-size:11px;letter-spacing:.07em;color:#6e7074;padding:10px 0}
+.with-desk .desk-row.labels span:last-child {width:50px}
+.with-desk button.person {font-weight:650!important;border:none!important;text-align:left;padding-left:0!important}
+.with-desk .desk-buttons input {width:110px;flex:1}
+.with-desk .desk-list p {text-align:center;margin-top:50px;color:#6e7074}
+html.desk-detail body {background:#fff!important;padding:0!important;color:#202123}
+html.desk-detail body #layout {display:block!important;padding:0!important;height:100%!important;width:100%!important}
+html.desk-detail body #layout>section:not(#sheetDetailPane),
+html.desk-detail body #layout #sheetDetailPane :is(#sheetDetailTitle,#sheetDetailTools,#rosterPrintBtn,#personalSheetBack,#detailPage2),
+html.desk-detail body #layout #sheetDetailPane:has(#detail.hidden)>.head,
+html.desk-detail body #layout #sheetDetailPane:has(#detail:not(.hidden)) #sheetDetailEmpty,
+html.desk-detail body #layout #sheetDetailPane #detail.hidden,
+html.desk-detail body #layout #sheetDetailPane #detail #hireEntryPanel {display:none!important}
+html.desk-detail body #layout #sheetDetailPane {
+ display:flex!important;flex-direction:column;height:100%!important;max-width:none!important;
+ background:white!important;border:none!important;box-shadow:none!important;border-radius:0!important
+}
+html.desk-detail body #layout #sheetDetailPane>.head {background:white!important;border:0!important;justify-content:flex-end;padding:7px 0!important;min-height:0!important}
+html.desk-detail body #layout #sheetDetailPane #detail:not(.hidden) {padding:0 8px 18px 0!important;min-height:0;flex:1;overflow:auto!important}
+html.desk-detail body #layout #sheetDetailPane :is(.section,.experience-entry) {box-shadow:none!important;border:0!important;border-radius:0!important;background:white!important}
+html.desk-detail body #layout #sheetDetailPane .section h3 {background:#f6f6f4!important;border:0!important;color:#202123!important;padding:10px 14px!important}
+html.desk-detail body #layout #sheetDetailPane .section-inner {background:white!important}
