@@ -3635,7 +3635,19 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
   if (window.self !== window.top || params.get('personalMobile') === '1' || params.get('standaloneMetrics') === '1') return;
   const desktop = window.matchMedia('(min-width: 901px)');
   const original = document.title;
+  // Move the existing controls so keyboard navigation follows the desktop groups.
+  const nav = document.getElementById('nav');
+  const originalOrder = Array.from(nav.children);
+  const item = name => nav.querySelector('[data-page="' + name + '"]');
+  const gaps = nav.querySelectorAll('.nav-group-space');
   function updateBrand() {
+    if (desktop.matches) {
+      nav.prepend(item('LINE通知'));
+      item('今日の予定').after(item('明日以降'), item('日程調整'), gaps[0]);
+      item('My Page').before(item('Interview Sheet'));
+    } else if (nav.firstElementChild !== originalOrder[0]) {
+      nav.append(...originalOrder);
+    }
     document.documentElement.classList.toggle('editorial-split', desktop.matches);
     document.title = desktop.matches ? '面接管理｜EL GROUP' : original;
   }
@@ -3728,6 +3740,7 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
     height:clamp(34px,4.4vh,46px);flex:none;padding:0 clamp(13px,1.45vw,25px)!important;gap:11px
   }
   & #nav button[data-page].interview-status-nav {padding-left:clamp(30px,3vw,52px)!important;font-size:13px!important}
+  & #nav #interviewSheetPreviewLink {font-weight:700}
   & #nav .nav-icon {stroke-width:1.55;width:17px;height:17px}
   & #nav button .interview-status-nav-symbol {background:transparent!important;font-size:13px}
   & #nav .nav-trailing>span:last-child:not(.nav-count) {display:none}
