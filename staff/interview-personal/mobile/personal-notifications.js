@@ -32,7 +32,7 @@ function currentToday(){
  return rows.filter(x=>(profile==='owner'||String(x.interviewer_user_id)===String(userId))&&(profile!=='owner'||inOwnerScope(x.shop))&&String(x.interview_date)===dateJP()&&['面接予定','日程変更'].includes(x.status));
 }
 function unseenSheets(){
- const rows=currentSheets().filter(x=>profile!=='owner'||inOwnerScope(x.shop||x.shop_name||x.linkedShop));
+ const rows=currentSheets().filter(x=>(x.shop||x.shop_name||x.linkedShop)!=='SWEET TUNE'&&(profile!=='owner'||inOwnerScope(x.shop||x.shop_name||x.linkedShop)));
  const readIds=new Set((()=>{try{return JSON.parse(localStorage.getItem('interviewSheetReadIds')||'[]')}catch{return []}})().map(String));
  const seen=localStorage.getItem(SHEET_KEY);
  const last=seen===null?Math.max(Number(localStorage.getItem('interviewSheetSeenAt')||0),legacySheetStart):Date.parse(seen)||0;
@@ -114,7 +114,7 @@ async function pollLines(){
    sessionStorage.removeItem('interview_staff_session_v2');
    result=await getInbox(await getAccessToken(true));
   }
-  lineEvents=(Array.isArray(result.events)?result.events:[]).filter(e=>profile!=='owner'||ownerOnlyAccounts.has(String(e.account_id||e.accountId||'')));
+  lineEvents=(Array.isArray(result.events)?result.events:[]).filter(e=>(e.account_id||e.accountId)!=='sweettune').filter(e=>profile!=='owner'||ownerOnlyAccounts.has(String(e.account_id||e.accountId||'')));
   lineLoaded=true;lastReadError='';update();
  }catch(e){lastReadError=String(e.message||e);console.warn('TOP LINE通知:',e)}
  finally{linesLoading=false}
@@ -143,7 +143,7 @@ function acknowledge(key){
   const latest=lineEvents.reduce((m,e)=>String(e.received_at||'')>m?String(e.received_at):m,'');
   if(latest)localStorage.setItem(LINE_KEY,latest);
  }else if(key==='Interview Sheet'){
-  const sheets=currentSheets().filter(x=>profile!=='owner'||inOwnerScope(x.shop||x.shop_name||x.linkedShop));const latest=sheets.reduce((m,s)=>String(s.submitted_at||'')>m?String(s.submitted_at):m,'');
+  const sheets=currentSheets().filter(x=>(x.shop||x.shop_name||x.linkedShop)!=='SWEET TUNE'&&(profile!=='owner'||inOwnerScope(x.shop||x.shop_name||x.linkedShop)));const latest=sheets.reduce((m,s)=>String(s.submitted_at||'')>m?String(s.submitted_at):m,'');
   if(latest)localStorage.setItem(SHEET_KEY,latest);
   const ids=new Set((()=>{try{return JSON.parse(localStorage.getItem('interviewSheetReadIds')||'[]')}catch{return []}})().map(String));
   sheets.forEach(s=>{if(s.id)ids.add(String(s.id))});

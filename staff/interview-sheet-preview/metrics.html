@@ -139,6 +139,7 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
 </style></head>
 <body><div class="page"><header class="topbar lg-common-header"><a class="lg-header-home" href="/therapist-profile/staff/management-top/" title="総合管理TOPへ移動" aria-label="総合管理TOPへ移動"><img src="/therapist-profile/staff/interview-sheet-preview/icons/murakami-pc.webp" alt="" onerror="this.style.display='none'"><span id="lgHeaderHomeLabel">TOP</span></a><div class="metrics-header-right"><div id="metricsHeaderControls" class="metrics-header-controls" hidden aria-label="数値管理の表示切替">
 <select id="metricsHeaderShop" aria-label="店舗切替"><option value="all">全店舗</option><option value="Grand Luxe">Grand Luxe</option><option value="LUXY">LUXY</option><option value="Un Secret">Un Secret</option><option value="薔薇と紳士">薔薇と紳士</option><option value="BUSTY OSAKA">BUSTY OSAKA</option></select>
+<button type="button" id="staffBreakdown" hidden style="height:26px;padding:0 8px;font-size:12px">担当者別</button>
 <button type="button" id="metricsHeaderPrevYear" class="arrow" aria-label="前年">◀</button>
 <strong id="metricsHeaderYear" aria-live="polite">2026年</strong>
 <button type="button" id="metricsHeaderNextYear" class="arrow" aria-label="翌年">▶</button>
@@ -158,7 +159,7 @@ header.header .brand #homeLabel,header.lg-common-header .lg-header-home span,hea
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const standaloneView=new URLSearchParams(location.search).get("view")==="sales"?"sales":"interview";
-const roseOnly=true; // Both interview and sales dashboards are dedicated to 薔薇と紳士.
+const roseOnly=standaloneView==="sales";
 const roseShop="薔薇と紳士";
 document.title=(standaloneView==="sales"?"数値管理｜営業数値":"面接数値")+"｜L GROUP";
 document.getElementById("metricsFrame").title=standaloneView==="sales"?"営業数値ダッシュボード":"面接数値ダッシュボード";
@@ -232,7 +233,7 @@ async function staffMetricsView(){
   syncStaffHomeHeader();
   $("metricsLogin").classList.add("hidden");
   $("metricsFrame").classList.remove("hidden");
-  if(!$("metricsFrame").getAttribute("src"))$("metricsFrame").src="./?standaloneMetrics=1&metricsMode="+standaloneView+"&v=20261113-separate-metrics&nocache="+Date.now();
+  if(!$("metricsFrame").getAttribute("src"))$("metricsFrame").src="./?standaloneMetrics=1&metricsMode="+standaloneView+"&v=sweettune1&nocache="+Date.now();
   return true;
  }catch{return false}
 }
@@ -251,7 +252,7 @@ async function check(){
  await syncInterviewHomeHeader(profile.data.display_name);
  $("metricsLogin").classList.add("hidden");
  $("metricsFrame").classList.remove("hidden");
- if(!$("metricsFrame").getAttribute("src"))$("metricsFrame").src="./?standaloneMetrics=1&metricsMode="+standaloneView+"&v=20261113-separate-metrics&nocache="+Date.now();
+ if(!$("metricsFrame").getAttribute("src"))$("metricsFrame").src="./?standaloneMetrics=1&metricsMode="+standaloneView+"&v=sweettune1&nocache="+Date.now();
 }
 $("metricsLoginForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -266,15 +267,20 @@ function bindMetricsHeaderControls(){
  const frame=$("metricsFrame"),toolbar=$("metricsHeaderControls");
  const outerShop=$("metricsHeaderShop"),yearLabel=$("metricsHeaderYear");
  if(roseOnly){outerShop.innerHTML='<option value="薔薇と紳士">薔薇と紳士</option>';outerShop.value=roseShop;outerShop.disabled=true;outerShop.setAttribute("aria-label","集計対象：薔薇と紳士");}
+ else outerShop.replaceChildren(new Option(roseShop,roseShop,true,true),new Option("SWEET TUNE","SWEET TUNE"));
  let inside=null,view=null,observer=null;
  function target(id){return inside?.getElementById(id)}
+ if(!roseOnly){
+   $("staffBreakdown").hidden=false;
+   $("staffBreakdown").onclick=()=>view?.openStaffBreakdown?.();
+ }
  function sync(){
   if(!inside)return;
   const panel=target("storeMetrics"),shop=target("storeMetricsShop"),month=target("storeMetricsMonth");
   const ready=Boolean(panel&&!panel.hidden&&shop&&month&&month.value);
   toolbar.hidden=!ready;
   if(!ready)return;
-  if(roseOnly&&shop.value!==roseShop){
+  if((roseOnly||shop.value!=="SWEET TUNE")&&shop.value!==roseShop){
    shop.value=roseShop;
    shop.dispatchEvent(new Event("change",{bubbles:true}));
   }
@@ -312,7 +318,7 @@ function bindMetricsHeaderControls(){
   if(!select)return;
   select.value=outerShop.value;
   select.dispatchEvent(new Event("change",{bubbles:true}));
-  try{view?.renderSalesMetrics?.();}catch(error){console.warn('営業数値表示切替',error)}
+  try{if(roseOnly)view?.renderSalesMetrics?.();}catch(error){console.warn('営業数値表示切替',error)}
   sync();
  });
  $("metricsHeaderPrevYear").addEventListener("click",()=>setYear(-1));
@@ -341,7 +347,7 @@ function bindMetricsHeaderControls(){
     }
    }
    if(!inside||!target("storeMetricsShop")){toolbar.hidden=true;return;}
-   if(roseOnly){
+   {
     const shop=target("storeMetricsShop");
     shop.value=roseShop;
     shop.dispatchEvent(new Event("change",{bubbles:true}));

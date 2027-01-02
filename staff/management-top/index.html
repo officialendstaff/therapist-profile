@@ -435,8 +435,8 @@ async function authorize(){
  pageCard.removeAttribute("target");
  pageCard.removeAttribute("rel");
  pageCard.querySelector(".arrow").textContent="—";
- if(profile.data.role==="master"||profile.data.role==="full"){
-  const allowedKeys=profile.data.role==="master"?["owner"]:["president","ota","festival"];
+ if(profile.data.role==="master"||profile.data.role==="full"||(staffOnly&&menuProfile?.profile_key==="nishii")){
+  const allowedKeys=staffOnly?["nishii"]:profile.data.role==="master"?["owner"]:["president","ota","festival"];
   const key=!menuAssignmentError&&allowedKeys.includes(menuProfile?.profile_key)?menuProfile.profile_key:null;
   if(key){
    pageCard.href="../manager-schedule/";

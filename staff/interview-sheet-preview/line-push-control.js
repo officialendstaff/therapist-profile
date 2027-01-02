@@ -102,7 +102,7 @@ modal.addEventListener("click",e=>{if(e.target===modal)hide()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)hide()});
 register.addEventListener("click",async()=>{
  if(busy)return;
- if(!window.interviewAdminAuthorized){message("面接管理の管理者アカウントでログインしてください。");return}
+ if(!window.interviewAdminAuthorized&&!(window.interviewStaffAuthorized&&window.interviewCurrentProfileKey==="nishii")){message("面接管理の管理者アカウントでログインしてください。");return}
  if(!supported()){message("このブラウザではプッシュ通知を利用できません。");return}
  busy=true;register.disabled=true;
  try{
