@@ -150,7 +150,9 @@ body:has(.lg-interview-login:not(.hide):not(.hidden)) .page>.topbar{display:none
 @media(max-width:530px){.dialog-action{padding:13px 15px}.dialog-action strong{font-size:16px}}
 
 /* Editorial White — scoped to the signed-in dashboard. */
-html:has(#app:not(.hidden)),body:has(>#app:not(.hidden)){background:#fff}
+/* Keep the initial paint white while the session is checked. */
+:root,body{background:#fff}
+body:not(:has(>#app:not(.hidden)))>header{display:none}
 body:has(>#app:not(.hidden)){
  --ink:#202123;--muted:#6E7074;--rule:#E6E5E2;
  --gutter:clamp(32px,6vw,100px);--measure:1112px;
